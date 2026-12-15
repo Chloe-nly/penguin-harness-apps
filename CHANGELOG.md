@@ -2,6 +2,36 @@
 
 Release tags group the plugin versions listed in each section. A GitHub prerelease uses `vYYYY.MM.DD-rc.N`, a stable release `vYYYY.MM.DD`. Both attach the installable tarballs and their SHA-512 catalog.
 
+## [Unreleased]
+
+### @penguinharness/penguin-snowboard 0.3.0-rc.1
+
+Frostline opens at 24 m/s. Tap anywhere to jump, hold to backflip and release to line up the landing. The game stays at full speed through every approach. Race the snow, ride a fox, deploy a sail and earn twelve stamps across four regions. Left-handed controls and a 560 m gate course are available.
+
+### @penguinharness/midnight-rhythm 0.2.0-rc.8
+
+Preview five offline recordings, including Hard Battle 2 and Pure Raceway. The charts follow measured attacks in the music. Uppercuts and slide kicks land on the stars, linked chords flash across both lanes and a streak of fifteen lights up the city. Check your timing distribution, then jump straight into the four bars with the most misses. Practice scores stay separate from full-song records.
+
+### @penguinharness/worlds-anthems 0.1.0-rc.6
+
+Queue and reorder songs across eight streaming entries and three offline instrumentals. Preview a seek, pick up where you left off and return to the original playlist after the queue ends.
+
+### @penguinharness/character-chat 0.3.0-rc.3
+
+Four illustrated prologues lead to sixteen endings. Enable voice to hear greetings, story lines and completed replies through the current Project’s speech model. Replay, adjust playback and stop a line without leaving the scene.
+
+### @penguinharness/study-map 1.3.0-rc.3
+
+Search across files from the chapter sidebar and jump to the highlighted source with Archify beside it. Pane sizes and bookmarks carry over to the offline HTML reader, which also supports full-text search.
+
+### @penguinharness/penguin-classroom 0.1.0-rc.3
+
+Build a course from a document, public link or topic. Find the supporting evidence in context, take quizzes, solve sentence puzzles and review mistakes. Try the tides lesson or practise from local documents without a model.
+
+### @penguinharness/question-desk 0.1.0-rc.2
+
+Look up fourteen bilingual guides and follow their source links without calling a model. Ask questions in separate threads, follow up, pin and export conversations. The app keeps its own history alongside built-in Support.
+
 ## [2026.12.14]
 
 ### @penguinharness/use-keenable 0.2.22
