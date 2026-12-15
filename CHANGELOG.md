@@ -105,6 +105,10 @@ A new Design Style Library app. Browse ten UI design styles, each a Skill with t
 
 A new Penguin Hut app: an illustrated bedroom and living room where a small penguin keeps its own day. Pat it, hand it a snack, switch the lamps and curtains, let it keep you company while you read or work, leave it notes, play a twelve-card memory game, collect keepsakes and save a photo. Only the chat calls a model, in a Session that may not run tools.
 
+### @penguinharness/inklens 0.1.0
+
+Import tables, reference exports, text-based PDFs and pasted text into a research project. Segment Chinese text, code records with a codebook and two-coder reliability, and run survey statistics that treat blank cells as missing values. Draw editable publication-style charts and export three-line tables, charts and text as a report. Only AI arrange calls the Project’s model, and it sends the table’s column structure rather than its records.
+
 ## [2026.12.14]
 
 ### @penguinharness/use-keenable 0.2.22
