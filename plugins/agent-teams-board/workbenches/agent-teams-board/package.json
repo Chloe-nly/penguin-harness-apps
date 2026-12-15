@@ -1,0 +1,43 @@
+{
+  "name": "agent-teams-board-workbench",
+  "version": "0.1.0",
+  "type": "module",
+  "penguin": {
+    "version": "2026.12.15.1",
+    "appCenter": {
+      "show": true,
+      "title": "Agent Teams · Code Review",
+      "titleZh": "Agent 团队 · 代码评审",
+      "icon": "ui/mark.svg"
+    },
+    "modules": [
+      {
+        "name": "Workbench",
+        "requires": {
+          "host": {
+            "iface": "@prismshadow/penguin-server#WorkbenchHost",
+            "from": "Host"
+          }
+        },
+        "provides": {
+          "main": "@prismshadow/penguin-server#WorkbenchMain"
+        },
+        "contributes": {
+          "WebModule.sessionTabs": [
+            {
+              "id": "agent-teams-board.main",
+              "key": "main",
+              "title": "Agent Teams · Code Review",
+              "titleZh": "Agent 团队 · 代码评审",
+              "renderer": {
+                "iframe": {
+                  "src": "ui/index.html"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
