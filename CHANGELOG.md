@@ -84,6 +84,10 @@ Build a course from a document, public link or topic. Find the supporting eviden
 
 Look up fourteen bilingual guides and follow their source links without calling a model. Ask questions in separate threads, follow up, pin and export conversations. The app keeps its own history alongside built-in Support.
 
+### @penguinharness/penguin-hut 0.1.0
+
+A new Penguin Hut app: an illustrated bedroom and living room where a small penguin keeps its own day. Pat it, hand it a snack, switch the lamps and curtains, let it keep you company while you read or work, leave it notes, play a twelve-card memory game, collect keepsakes and save a photo. Only the chat calls a model, in a Session that may not run tools.
+
 ## [2026.12.14]
 
 ### @penguinharness/use-keenable 0.2.22

@@ -16,9 +16,11 @@
   const HutScene = window.HutScene;
   const rooms = HutScene.ROOMS;
 
-  const clamp = (v, min, max) => Math.max(min == null ? 0 : min, Math.min(max == null ? 100 : max, v));
+  const clamp = (v, min, max) =>
+    Math.max(min == null ? 0 : min, Math.min(max == null ? 100 : max, v));
   const nowIso = () => new Date().toISOString();
-  const uid = (p) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const uid = (p) =>
+    `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
   const NOTE_MAX = 200;
@@ -53,7 +55,17 @@
   }
 
   function esc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    return String(value == null ? "" : value).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
   }
 
   /** 倒计时用的 mm:ss（超过一小时显示 h:mm:ss） */
@@ -62,7 +74,8 @@
     const h = Math.floor(total / 3600);
     const m = Math.floor((total % 3600) / 60);
     const s = total % 60;
-    if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    if (h > 0)
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
@@ -78,7 +91,9 @@
 
   function fmtAway(ms) {
     const minutes = Math.max(1, Math.round(ms / 60000));
-    return minutes >= 60 ? `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟` : `${minutes} 分钟`;
+    return minutes >= 60
+      ? `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟`
+      : `${minutes} 分钟`;
   }
 
   const NEED_KEYS = { energy: "精力", fullness: "饱腹", mood: "心情" };
@@ -161,8 +176,26 @@
   };
 
   const ROOM_BEHAVIORS = {
-    bedroom: ["idle", "read", "look", "play", "eat", "stretch", "rest", "lounge"],
-    living: ["idle", "read", "look", "play", "eat", "stretch", "rest", "lounge"],
+    bedroom: [
+      "idle",
+      "read",
+      "look",
+      "play",
+      "eat",
+      "stretch",
+      "rest",
+      "lounge",
+    ],
+    living: [
+      "idle",
+      "read",
+      "look",
+      "play",
+      "eat",
+      "stretch",
+      "rest",
+      "lounge",
+    ],
   };
 
   /** 会「站进屋里、需要被前面家具挡一下」的落点 */
@@ -188,23 +221,53 @@
         bubble: ["它拉开椅子，趴在桌边看那本摊开的书。"],
         log: "你点了书桌，企鹅在桌边翻开一本书。",
       },
-      shelf: { behavior: "read", spot: "shelf", bubble: ["它从书架上抽出一本旧绘本。"], log: "企鹅从书架上抽出一本书。" },
+      shelf: {
+        behavior: "read",
+        spot: "shelf",
+        bubble: ["它从书架上抽出一本旧绘本。"],
+        log: "企鹅从书架上抽出一本书。",
+      },
       snack: {
         behavior: "read",
         spot: "guide",
         bubble: ["低桌上摊着一本图鉴，它低头翻了起来。"],
         log: "企鹅在低桌边翻看图鉴。",
       },
-      bed: { behavior: "rest", spot: "rest", bubble: ["它爬到床面上，枕着毯子休息。"], log: "你拍了拍床，企鹅躺到床面上休息。" },
+      bed: {
+        behavior: "rest",
+        spot: "rest",
+        bubble: ["它爬到床面上，枕着毯子休息。"],
+        log: "你拍了拍床，企鹅躺到床面上休息。",
+      },
       window: { curtain: true },
       lamp: { lamp: true },
     },
     living: {
       penguin: { pat: true },
-      sofa: { behavior: "rest", spot: "rest", bubble: ["它把自己塞进沙发角里。"], log: "你拍了拍沙发，企鹅窝了进去。" },
-      tv: { behavior: "play", spot: "tv", bubble: ["开机！屏幕亮起来了。"], log: "你打开了电视，企鹅握起了手柄。" },
-      beanbag: { behavior: "read", spot: "beanbag", bubble: ["它抱着书坐进软垫里。"], log: "企鹅坐进软垫，翻开了书。" },
-      coffee: { behavior: "eat", spot: "eat", bubble: ["茶几上的小饼干被发现了。"], log: "它在茶几边吃了块饼干。" },
+      sofa: {
+        behavior: "rest",
+        spot: "rest",
+        bubble: ["它把自己塞进沙发角里。"],
+        log: "你拍了拍沙发，企鹅窝了进去。",
+      },
+      tv: {
+        behavior: "play",
+        spot: "tv",
+        bubble: ["开机！屏幕亮起来了。"],
+        log: "你打开了电视，企鹅握起了手柄。",
+      },
+      beanbag: {
+        behavior: "read",
+        spot: "beanbag",
+        bubble: ["它抱着书坐进软垫里。"],
+        log: "企鹅坐进软垫，翻开了书。",
+      },
+      coffee: {
+        behavior: "eat",
+        spot: "eat",
+        bubble: ["茶几上的小饼干被发现了。"],
+        log: "它在茶几边吃了块饼干。",
+      },
       door: { goto: "bedroom" },
       window: { curtain: true },
       lamp: { lamp: true },
@@ -213,11 +276,31 @@
 
   /** 右下角六个动作：只点在场景里真正存在的落点上 */
   const ACTIONS = {
-    look: { behavior: "look", bubble: ["它挪到窗边，往外看了一会儿。"], log: "你指了指窗户，企鹅看了一会儿窗外。" },
-    read: { behavior: "read", bubble: ["它翻开一本书，慢慢看了起来。"], log: "你把书递给它，它翻开了。" },
-    eat: { snack: true, bubble: ["它捧起一块小饼干。"], log: "你给了它一块小饼干。" },
-    play: { behavior: "play", bubble: ["手柄亮起来了，再玩一局。"], log: "你把游戏手柄递过去，它接下了。" },
-    rest: { behavior: "rest", bubble: ["它找了个软软的地方躺下来。"], log: "你拍了拍软垫，它躺下来休息。" },
+    look: {
+      behavior: "look",
+      bubble: ["它挪到窗边，往外看了一会儿。"],
+      log: "你指了指窗户，企鹅看了一会儿窗外。",
+    },
+    read: {
+      behavior: "read",
+      bubble: ["它翻开一本书，慢慢看了起来。"],
+      log: "你把书递给它，它翻开了。",
+    },
+    eat: {
+      snack: true,
+      bubble: ["它捧起一块小饼干。"],
+      log: "你给了它一块小饼干。",
+    },
+    play: {
+      behavior: "play",
+      bubble: ["手柄亮起来了，再玩一局。"],
+      log: "你把游戏手柄递过去，它接下了。",
+    },
+    rest: {
+      behavior: "rest",
+      bubble: ["它找了个软软的地方躺下来。"],
+      log: "你拍了拍软垫，它躺下来休息。",
+    },
     pat: { pat: true },
   };
 
@@ -237,7 +320,8 @@
   const PAIR_ICON = {
     moon: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.8 21.4A9.6 9.6 0 0 1 11 10.2a9.8 9.8 0 1 0 10.8 11.2Z"/><path d="m23.6 7.4.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6Z"/></svg>',
     star: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 5.4 3.1 7.2 7.8.7-5.9 5.2 1.7 7.6L16 22l-6.7 4.1 1.7-7.6-5.9-5.2 7.8-.7Z"/></svg>',
-    flower: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="2.9"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8" transform="rotate(72 16 16)"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8" transform="rotate(144 16 16)"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8" transform="rotate(216 16 16)"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8" transform="rotate(288 16 16)"/></svg>',
+    flower:
+      '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="2.9"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8" transform="rotate(72 16 16)"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8" transform="rotate(144 16 16)"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8" transform="rotate(216 16 16)"/><ellipse cx="16" cy="9.6" rx="2.5" ry="3.8" transform="rotate(288 16 16)"/></svg>',
     leaf: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25.4 6.6c-9.4.5-15.6 4.4-15.6 10.6 0 3.3 2.5 5.8 5.8 5.8 6.2 0 10.1-6.4 9.8-16.4Z"/><path d="M9.6 23c3-4.3 6.2-7.1 10.4-9.2"/></svg>',
     tea: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.4 13.2h12.4v4.2a6.2 6.2 0 0 1-6.2 6.2 6.2 6.2 0 0 1-6.2-6.2Z"/><path d="M20.8 14.6h1.9a2.7 2.7 0 0 1 0 5.4h-1.9"/><path d="M6.6 26.2h15"/><path d="M13 10.4c0-1.3 1.7-1.5 1.7-2.8"/></svg>',
     book: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 9.4C13.1 7.6 9.7 7.6 7 8.6v14c2.7-1 6.1-1 9 .8 2.9-1.8 6.3-1.8 9-.8v-14c-2.7-1-6.1-1-9 .8Z"/><path d="M16 9.4v14"/></svg>',
@@ -252,7 +336,8 @@
     { key: "book", label: "书" },
   ];
 
-  const pairLabel = (key) => (GAME_PAIRS.find((pair) => pair.key === key) || {}).label || "图案";
+  const pairLabel = (key) =>
+    (GAME_PAIRS.find((pair) => pair.key === key) || {}).label || "图案";
 
   /* ------------------------------ 纪念 ------------------------------ */
 
@@ -277,7 +362,10 @@
       note: "六对图案都找齐了，最后一对翻开时它跳了一下。",
       ready: (st) => st.gameWins >= 1,
       date: (st) => st.firstGameWinAt,
-      evidence: (st) => (st.gameBestMoves ? `最好成绩 ${st.gameBestMoves} 步` : "一起翻完了整盘牌"),
+      evidence: (st) =>
+        st.gameBestMoves
+          ? `最好成绩 ${st.gameBestMoves} 步`
+          : "一起翻完了整盘牌",
     },
     {
       id: "first-note",
@@ -303,7 +391,8 @@
       cond: "三天各有一次真实的共同活动",
       note: "三天，三件小事，被同一个屋子收着。",
       ready: (st) => st.activityDays.length >= 3,
-      date: (st) => (st.activityDays[2] ? `${st.activityDays[2]}T12:00:00` : null),
+      date: (st) =>
+        st.activityDays[2] ? `${st.activityDays[2]}T12:00:00` : null,
       evidence: (st) => `${st.activityDays.length} 天在一起`,
     },
     {
@@ -328,7 +417,10 @@
     behaviorUntil: 0,
     intentUntil: 0,
     walking: false,
-    props: { bedroom: { lamp: false, curtain: true }, living: { lamp: false, curtain: true } },
+    props: {
+      bedroom: { lamp: false, curtain: true },
+      living: { lamp: false, curtain: true },
+    },
     needs: { energy: 82, fullness: 66, mood: 78 },
     profile: { nickname: "小企鹅", hutName: "企鹅小屋" },
     phase: "day",
@@ -387,7 +479,14 @@
       memOpen: null,
       lastFocus: null,
     },
-    timers: { poll: null, say: null, wave: null, toast: null, save: null, delete: null },
+    timers: {
+      poll: null,
+      say: null,
+      wave: null,
+      toast: null,
+      save: null,
+      delete: null,
+    },
   };
 
   const el = {
@@ -515,7 +614,10 @@
       data = await res.json().catch(() => null);
     }
     if (!res.ok) {
-      const message = data && typeof data.error === "string" ? data.error : `请求失败（HTTP ${res.status}）`;
+      const message =
+        data && typeof data.error === "string"
+          ? data.error
+          : `请求失败（HTTP ${res.status}）`;
       throw new Error(message);
     }
     return data;
@@ -539,7 +641,8 @@
   }
 
   function behaviorLabel(key) {
-    if (key === "company" && S.companion) return COMPANION_MODES[S.companion.mode].label;
+    if (key === "company" && S.companion)
+      return COMPANION_MODES[S.companion.mode].label;
     return (BEHAVIORS[key] || BEHAVIORS.idle).label;
   }
 
@@ -560,7 +663,9 @@
             : "它站在窗边，太阳落在它的肩背上。";
       case "play":
         if (S.ui.gameOpen) {
-          return room === "living" ? "它把牌摊在茶几边上，等你翻下一张。" : "它盘腿坐着，牌摊在毯子上，等你翻。";
+          return room === "living"
+            ? "它把牌摊在茶几边上，等你翻下一张。"
+            : "它盘腿坐着，牌摊在毯子上，等你翻。";
         }
         return room === "living"
           ? "它握着电视手柄，说再玩最后一局。"
@@ -571,7 +676,9 @@
         return "它举起翅膀，伸了个长长的懒腰。";
       case "rest":
       case "sleep":
-        return phase === "night" ? "它已经睡熟了，呼吸很轻。" : "它侧躺着打盹，呼吸慢慢匀了。";
+        return phase === "night"
+          ? "它已经睡熟了，呼吸很轻。"
+          : "它侧躺着打盹，呼吸慢慢匀了。";
       case "lounge":
         return "它抱着书靠在软垫上，眼睛半阖着。";
       case "company":
@@ -579,7 +686,9 @@
       case "quiet":
         return "它靠在你旁边，安安静静地待着。";
       default:
-        return phase === "night" ? "它坐在毯子上发呆，偶尔眨一下眼。" : "它站在地毯上发呆，尾巴轻轻晃。";
+        return phase === "night"
+          ? "它坐在毯子上发呆，偶尔眨一下眼。"
+          : "它站在地毯上发呆，尾巴轻轻晃。";
     }
   }
 
@@ -588,12 +697,25 @@
     el.nowRoom.textContent = rooms[S.room].short;
     el.nowLine.textContent = lineFor(S.behavior);
     const moodText =
-      S.needs.mood >= 75 ? "心情很好" : S.needs.mood >= 50 ? "心情还不错" : S.needs.mood >= 30 ? "有点闷闷的" : "有点低落";
-    const phaseText = S.phase === "day" ? "阳光正好" : S.phase === "dusk" ? "外面开始发黄" : "屋里点着灯";
+      S.needs.mood >= 75
+        ? "心情很好"
+        : S.needs.mood >= 50
+          ? "心情还不错"
+          : S.needs.mood >= 30
+            ? "有点闷闷的"
+            : "有点低落";
+    const phaseText =
+      S.phase === "day"
+        ? "阳光正好"
+        : S.phase === "dusk"
+          ? "外面开始发黄"
+          : "屋里点着灯";
     const bits = [phaseText, moodText];
     if (companionLive()) {
       const c = S.companion;
-      bits.push(`${c.status === "paused" ? "陪伴暂停，还剩" : "还有"} ${clockText(companionRemaining(c))}`);
+      bits.push(
+        `${c.status === "paused" ? "陪伴暂停，还剩" : "还有"} ${clockText(companionRemaining(c))}`,
+      );
     }
     if (S.props[S.room].lamp) bits.push("灯开着");
     el.nowMeta.textContent = `${bits.join("，")}。`;
@@ -604,7 +726,8 @@
 
   function renderLog() {
     if (!S.log.length) {
-      el.logList.innerHTML = '<li class="log__empty">还没有什么动静，点点屋里的东西试试。</li>';
+      el.logList.innerHTML =
+        '<li class="log__empty">还没有什么动静，点点屋里的东西试试。</li>';
       return;
     }
     el.logList.innerHTML = S.log
@@ -633,7 +756,9 @@
       }
       return (
         `<div class="msg msg--pg msg--error">它这次没说出话来。<span class="msg__meta">${esc(chat.error || "模型调用失败")}</span>` +
-        (retryText ? `<button type="button" class="msg__retry" data-retry="${esc(retryText)}">再试一次</button>` : "") +
+        (retryText
+          ? `<button type="button" class="msg__retry" data-retry="${esc(retryText)}">再试一次</button>`
+          : "") +
         `</div>`
       );
     }
@@ -643,11 +768,14 @@
   function renderChat() {
     const list = S.chats.slice(-16);
     if (!list.length) {
-      el.chatList.innerHTML = '<p class="chat__empty">它现在住在这里。说句话，它会用自己的语气回你。</p>';
+      el.chatList.innerHTML =
+        '<p class="chat__empty">它现在住在这里。说句话，它会用自己的语气回你。</p>';
       return;
     }
     const offset = S.chats.length - list.length;
-    el.chatList.innerHTML = list.map((chat, i) => chatHtml(chat, i + offset)).join("");
+    el.chatList.innerHTML = list
+      .map((chat, i) => chatHtml(chat, i + offset))
+      .join("");
     el.chatList.scrollTop = el.chatList.scrollHeight;
   }
 
@@ -678,20 +806,35 @@
       btn.classList.toggle("is-on", btn.dataset.room === S.room);
     });
     el.phaseSwitch.querySelectorAll("[data-phase]").forEach((btn) => {
-      const active = S.phaseOverride ? btn.dataset.phase === S.phaseOverride : btn.dataset.phase === "auto";
+      const active = S.phaseOverride
+        ? btn.dataset.phase === S.phaseOverride
+        : btn.dataset.phase === "auto";
       btn.classList.toggle("is-on", active);
     });
-    el.roomLabel.textContent = S.phaseOverride ? `${rooms[S.room].short} · 预览` : rooms[S.room].short;
+    el.roomLabel.textContent = S.phaseOverride
+      ? `${rooms[S.room].short} · 预览`
+      : rooms[S.room].short;
 
-    el.curtainBtn.setAttribute("aria-pressed", props.curtain ? "true" : "false");
-    el.curtainBtn.querySelector("b").textContent = props.curtain ? "拉开" : "合上";
+    el.curtainBtn.setAttribute(
+      "aria-pressed",
+      props.curtain ? "true" : "false",
+    );
+    el.curtainBtn.querySelector("b").textContent = props.curtain
+      ? "拉开"
+      : "合上";
     el.lampBtn.setAttribute("aria-pressed", props.lamp ? "true" : "false");
     el.lampBtn.querySelector("b").textContent = props.lamp ? "叠加中" : "关着";
 
     const activeAction =
-      { look: "look", read: "read", eat: "eat", play: "play", rest: "rest", sleep: "rest", lounge: "rest" }[
-        S.behavior
-      ] || "";
+      {
+        look: "look",
+        read: "read",
+        eat: "eat",
+        play: "play",
+        rest: "rest",
+        sleep: "rest",
+        lounge: "rest",
+      }[S.behavior] || "";
     el.actions.querySelectorAll("[data-action]").forEach((btn) => {
       btn.classList.toggle("is-on", btn.dataset.action === activeAction);
     });
@@ -700,7 +843,11 @@
     if (stage) {
       stage.setPhase(S.phase);
       stage.setProps(
-        { lamp: props.lamp, curtain: props.curtain, playing: S.behavior === "play" && S.room === "living" },
+        {
+          lamp: props.lamp,
+          curtain: props.curtain,
+          playing: S.behavior === "play" && S.room === "living",
+        },
         S.phase,
       );
     }
@@ -745,7 +892,10 @@
 
   function routeTo(spotKey) {
     const room = rooms[S.room];
-    const current = S.spotKey && room.spots[S.spotKey] ? room.spots[S.spotKey].path || [] : [];
+    const current =
+      S.spotKey && room.spots[S.spotKey]
+        ? room.spots[S.spotKey].path || []
+        : [];
     const next = room.spots[spotKey] ? room.spots[spotKey].path || [] : [];
     const back = current
       .slice()
@@ -834,7 +984,11 @@
     const day = S.phase === "day";
     const weights = {
       idle: 0.9,
-      read: 1.05 + (night ? 0.45 : 0) + (lampOn ? 0.3 : 0) + (n.mood < 60 ? 0.3 : 0),
+      read:
+        1.05 +
+        (night ? 0.45 : 0) +
+        (lampOn ? 0.3 : 0) +
+        (n.mood < 60 ? 0.3 : 0),
       look: (day ? 1.05 : 0.35) + (S.props[S.room].curtain ? 0.15 : 0),
       play: (n.energy > 40 ? 0.9 : 0.04) + (n.mood < 55 ? 0.4 : 0),
       eat: (n.fullness < 55 ? 1.4 : 0.05) + (n.fullness < 30 ? 1.2 : 0),
@@ -877,10 +1031,22 @@
   function autoLine(key) {
     const room = S.room;
     const phase = S.phase;
-    if (key === "play") return room === "living" ? "它自己开了电视，手柄按得很轻。" : "它自己盘腿坐着，玩了两局掌机。";
-    if (key === "read") return room === "living" ? "它在软垫里翻书，偶尔抬头发会儿呆。" : "它趴在桌边翻书，灯把书页照得发黄。";
-    if (key === "look") return phase === "night" ? "它贴着窗看外面的夜色，呵了口气。" : "它站在窗边看了一会儿，尾巴慢慢晃。";
-    if (key === "rest") return phase === "night" ? "它自己窝到软软的地方睡着了。" : "它打了个盹，呼吸慢慢匀了。";
+    if (key === "play")
+      return room === "living"
+        ? "它自己开了电视，手柄按得很轻。"
+        : "它自己盘腿坐着，玩了两局掌机。";
+    if (key === "read")
+      return room === "living"
+        ? "它在软垫里翻书，偶尔抬头发会儿呆。"
+        : "它趴在桌边翻书，灯把书页照得发黄。";
+    if (key === "look")
+      return phase === "night"
+        ? "它贴着窗看外面的夜色，呵了口气。"
+        : "它站在窗边看了一会儿，尾巴慢慢晃。";
+    if (key === "rest")
+      return phase === "night"
+        ? "它自己窝到软软的地方睡着了。"
+        : "它打了个盹，呼吸慢慢匀了。";
     if (key === "eat") return "它自己跑去吃了一块小饼干。";
     if (key === "stretch") return "它自己伸了个长长的懒腰。";
     if (key === "sleep") return "它睡熟了，呼吸很轻。";
@@ -924,7 +1090,9 @@
     const rates = b.rates;
     S.needs.energy = clamp(S.needs.energy + rates.energy * minutes);
     // 饱腹始终自然下降，活动再叠加一点
-    S.needs.fullness = clamp(S.needs.fullness + (rates.fullness - 0.08) * minutes);
+    S.needs.fullness = clamp(
+      S.needs.fullness + (rates.fullness - 0.08) * minutes,
+    );
     let moodRate = rates.mood * moodFactor();
     if (S.needs.mood > 85) moodRate -= 0.4;
     else if (S.needs.mood < 58) moodRate += 0.22;
@@ -972,7 +1140,13 @@
     const last = S.journal[0];
     const windowMs = o.within || 5 * 60 * 1000;
     const sameDay = last && dayKey(last.at) === dayKey(now);
-    if (o.merge !== false && last && last.kind === kind && sameDay && Date.now() - Date.parse(last.at) < windowMs) {
+    if (
+      o.merge !== false &&
+      last &&
+      last.kind === kind &&
+      sameDay &&
+      Date.now() - Date.parse(last.at) < windowMs
+    ) {
       last.count = (last.count || 1) + 1;
       last.lastAt = now;
     } else {
@@ -983,7 +1157,10 @@
         kind,
         text,
         count: 1,
-        minutes: typeof o.minutes === "number" && Number.isFinite(o.minutes) ? o.minutes : null,
+        minutes:
+          typeof o.minutes === "number" && Number.isFinite(o.minutes)
+            ? o.minutes
+            : null,
       });
     }
     S.journal = S.journal.slice(0, 400);
@@ -996,8 +1173,12 @@
 
   function journalEntryHtml(item) {
     const time = `${hhmm(item.at)}${item.lastAt && item.lastAt !== item.at ? `–${hhmm(item.lastAt)}` : ""}`;
-    const count = item.count > 1 ? `<span class="jcount">×${item.count}</span>` : "";
-    const dur = typeof item.minutes === "number" ? `<span class="jdur">${fmtDuration(item.minutes * 60000)}</span>` : "";
+    const count =
+      item.count > 1 ? `<span class="jcount">×${item.count}</span>` : "";
+    const dur =
+      typeof item.minutes === "number"
+        ? `<span class="jdur">${fmtDuration(item.minutes * 60000)}</span>`
+        : "";
     return (
       `<li class="jitem" data-kind="${esc(item.kind)}">` +
       `<span class="jtime">${time}</span>` +
@@ -1009,7 +1190,8 @@
   function renderJournal() {
     if (!el.journalList) return;
     if (!S.journal.length) {
-      el.journalList.innerHTML = '<p class="dnote">还没有一起做过的事。摸头、看书、陪它待一会儿都会记在这里。</p>';
+      el.journalList.innerHTML =
+        '<p class="dnote">还没有一起做过的事。摸头、看书、陪它待一会儿都会记在这里。</p>';
       return;
     }
     const groups = new Map();
@@ -1044,7 +1226,10 @@
   }
 
   function companionLive() {
-    return !!S.companion && (S.companion.status === "active" || S.companion.status === "paused");
+    return (
+      !!S.companion &&
+      (S.companion.status === "active" || S.companion.status === "paused")
+    );
   }
 
   function companionModeLabel(c) {
@@ -1148,12 +1333,19 @@
         if (!stats.first45At) stats.first45At = c.completedAt;
       }
       S.progressUpdatedAt = c.completedAt;
-      addJournal("companion-done", `「${label}」完成，一起待了 ${dur}。`, { merge: false, minutes: elapsed / 60000 });
+      addJournal("companion-done", `「${label}」完成，一起待了 ${dur}。`, {
+        merge: false,
+        minutes: elapsed / 60000,
+      });
       S.needs.mood = clamp(S.needs.mood + moodGain(4));
       showBubble(`陪你${label.slice(2)}，${dur}啦。`);
       showToast(`完成 · ${label} ${dur}`);
     } else {
-      addJournal("companion-end", `「${label}」提前结束，实际一起待了 ${dur}。`, { merge: false, minutes: elapsed / 60000 });
+      addJournal(
+        "companion-end",
+        `「${label}」提前结束，实际一起待了 ${dur}。`,
+        { merge: false, minutes: elapsed / 60000 },
+      );
       showBubble("那就先到这儿，改天再一起。");
       showToast(`已结束 · 实际 ${dur}`);
     }
@@ -1218,11 +1410,14 @@
     if (!el.companionSummary) return;
     const c = S.companion;
     if (!c) {
-      el.companionSummary.textContent = "还没一起待过。选个时长，它会抱书在你旁边坐下。";
+      el.companionSummary.textContent =
+        "还没一起待过。选个时长，它会抱书在你旁边坐下。";
       return;
     }
     const label = companionModeLabel(c);
-    const when = c.completedAt ? `${dayLabel(dayKey(c.completedAt))} ${hhmm(c.completedAt)}` : "";
+    const when = c.completedAt
+      ? `${dayLabel(dayKey(c.completedAt))} ${hhmm(c.completedAt)}`
+      : "";
     if (c.status === "active") {
       el.companionSummary.textContent = `正在${label} · 还剩 ${clockText(companionRemaining(c))}`;
     } else if (c.status === "paused") {
@@ -1266,7 +1461,10 @@
     choiceOptions = options || [];
     el.choiceText.textContent = text;
     el.choiceOpts.innerHTML = choiceOptions
-      .map((option, i) => `<button type="button" data-choice="${i}">${esc(option.label)}</button>`)
+      .map(
+        (option, i) =>
+          `<button type="button" data-choice="${i}">${esc(option.label)}</button>`,
+      )
       .join("");
     el.choice.hidden = false;
   }
@@ -1284,15 +1482,18 @@
       return;
     }
     const c = S.companion;
-    showChoice(`它正${companionModeLabel(c)}，还剩 ${clockText(companionRemaining(c))}。要先结束这次陪伴吗？`, [
-      { label: "继续陪着", run: () => {} },
-      {
-        label: "提前结束再去",
-        run: () => {
-          finishCompanion("ended").then(() => run());
+    showChoice(
+      `它正${companionModeLabel(c)}，还剩 ${clockText(companionRemaining(c))}。要先结束这次陪伴吗？`,
+      [
+        { label: "继续陪着", run: () => {} },
+        {
+          label: "提前结束再去",
+          run: () => {
+            finishCompanion("ended").then(() => run());
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   /* ------------------------------ 互动 ------------------------------ */
@@ -1301,11 +1502,19 @@
     const props = S.props[S.room];
     props[which] = !props[which];
     if (which === "lamp") {
-      addLog(props.lamp ? "你把灯下的暖光调亮了一些。" : "你把那层暖光收起来了。");
+      addLog(
+        props.lamp ? "你把灯下的暖光调亮了一些。" : "你把那层暖光收起来了。",
+      );
       showBubble(props.lamp ? "灯那边亮起来了一点。" : "暖光收起来了。");
     } else {
-      addLog(props.curtain ? "你把窗帘拉开，窗外的天色透进来。" : "你把窗帘合上了，屋里暗了一点。");
-      showBubble(props.curtain ? "天色正好，多看一会儿。" : "拉上吧，这样更安静。");
+      addLog(
+        props.curtain
+          ? "你把窗帘拉开，窗外的天色透进来。"
+          : "你把窗帘合上了，屋里暗了一点。",
+      );
+      showBubble(
+        props.curtain ? "天色正好，多看一会儿。" : "拉上吧，这样更安静。",
+      );
     }
     applyStage();
     scheduleSave();
@@ -1370,7 +1579,12 @@
       S.needs.mood = clamp(S.needs.mood + moodGain(3));
       addLog(src.log || "你给了它一块小饼干，它吃得很香。");
     } else {
-      showBubble(pick(["它把饼干慢慢啃完，说等一会儿再吃。", "它捧着饼干小口小口地咬，肚皮还圆着。"]));
+      showBubble(
+        pick([
+          "它把饼干慢慢啃完，说等一会儿再吃。",
+          "它捧着饼干小口小口地咬，肚皮还圆着。",
+        ]),
+      );
     }
     addJournal("snack", "一起吃了几块小饼干。");
     S.intentUntil = Date.now() + 45000;
@@ -1405,7 +1619,10 @@
     if (src.bubble) showBubble(pick(src.bubble));
     S.intentUntil = Date.now() + 45000;
     startBehavior("play", { user: true, spot: src.spot });
-    addJournal("play", S.room === "living" ? "一起看屏幕玩了一会儿。" : "一起玩了两局掌机。");
+    addJournal(
+      "play",
+      S.room === "living" ? "一起看屏幕玩了一会儿。" : "一起玩了两局掌机。",
+    );
   }
 
   function requestRest(source) {
@@ -1423,10 +1640,17 @@
     }
     const key = night || S.needs.energy < 25 ? "sleep" : "rest";
     if (src.log) addLog(src.log);
-    showBubble(key === "sleep" ? "它把书合上，钻进软软的地方睡了。" : "它找了个软软的地方，抱着书眯一会儿。");
+    showBubble(
+      key === "sleep"
+        ? "它把书合上，钻进软软的地方睡了。"
+        : "它找了个软软的地方，抱着书眯一会儿。",
+    );
     S.intentUntil = Date.now() + 45000;
     startBehavior(key, { user: true, spot: src.spot || "rest" });
-    addJournal(key === "sleep" ? "sleep" : "rest", key === "sleep" ? "一起安静下来，它睡着了。" : "它打盹，你在旁边待着。");
+    addJournal(
+      key === "sleep" ? "sleep" : "rest",
+      key === "sleep" ? "一起安静下来，它睡着了。" : "它打盹，你在旁边待着。",
+    );
   }
 
   async function switchRoom(room) {
@@ -1477,7 +1701,9 @@
       return;
     }
     if (action.behavior === "eat") {
-      withCompanionGuard(() => offerSnack({ spot: action.spot, log: action.log }));
+      withCompanionGuard(() =>
+        offerSnack({ spot: action.spot, log: action.log }),
+      );
       return;
     }
     if (action.behavior === "play") {
@@ -1486,7 +1712,9 @@
       return;
     }
     if (action.behavior === "rest") {
-      withCompanionGuard(() => requestRest({ spot: action.spot, log: action.log }));
+      withCompanionGuard(() =>
+        requestRest({ spot: action.spot, log: action.log }),
+      );
       return;
     }
     if (action.behavior) {
@@ -1530,7 +1758,11 @@
   /* ------------------------------ 面板 ------------------------------ */
 
   function setPanel(name) {
-    const panel = ["now", "chat", "journal", "memorials", "notes"].includes(name) ? name : "now";
+    const panel = ["now", "chat", "journal", "memorials", "notes"].includes(
+      name,
+    )
+      ? name
+      : "now";
     S.ui.panel = panel;
     el.drawerTabs.querySelectorAll("button[data-panel]").forEach((btn) => {
       btn.classList.toggle("is-on", btn.dataset.panel === panel);
@@ -1619,7 +1851,10 @@
       btn.classList.toggle("is-on", btn.dataset.mode === S.ui.companionMode);
     });
     el.companionDuration.querySelectorAll("[data-min]").forEach((btn) => {
-      btn.classList.toggle("is-on", Number(btn.dataset.min) === Number(S.ui.companionMinutes));
+      btn.classList.toggle(
+        "is-on",
+        Number(btn.dataset.min) === Number(S.ui.companionMinutes),
+      );
     });
   }
 
@@ -1657,7 +1892,9 @@
     el.noteLimit.hidden = !full;
     el.noteSave.disabled = full;
     el.noteInput.disabled = full;
-    el.noteInput.placeholder = full ? "已经写满 10 张了" : "比如：我在准备英语考试";
+    el.noteInput.placeholder = full
+      ? "已经写满 10 张了"
+      : "比如：我在准备英语考试";
     el.noteList.innerHTML = S.notes.length
       ? S.notes.map(noteHtml).join("")
       : '<li class="notes__empty">还没有小纸条。写下的事，下次聊天时它才会知道。</li>';
@@ -1665,7 +1902,9 @@
   }
 
   async function addNote(text) {
-    const clean = String(text || "").replace(/\r\n?/g, "\n").trim();
+    const clean = String(text || "")
+      .replace(/\r\n?/g, "\n")
+      .trim();
     if (!clean) {
       showToast("先写点内容吧。");
       return;
@@ -1696,7 +1935,9 @@
   async function saveNoteEdit(id) {
     const li = el.noteList.querySelector(`.note[data-id="${id}"]`);
     const input = li ? li.querySelector("[data-edit]") : null;
-    const text = input ? String(input.value).replace(/\r\n?/g, "\n").trim() : "";
+    const text = input
+      ? String(input.value).replace(/\r\n?/g, "\n").trim()
+      : "";
     const note = S.notes.find((item) => item.id === id);
     if (!note) return;
     if (!text) {
@@ -1745,7 +1986,10 @@
       lamp: S.props[S.room].lamp,
       curtain: S.props[S.room].curtain,
       companion: companionLive()
-        ? { mode: S.companion.mode, remainingMs: companionRemaining(S.companion) }
+        ? {
+            mode: S.companion.mode,
+            remainingMs: companionRemaining(S.companion),
+          }
         : null,
     };
   }
@@ -1773,14 +2017,20 @@
             S.needs.mood = clamp(S.needs.mood + moodGain(2));
             renderMeters();
             if (chat.text) showBubble(chat.text);
-            addJournal("chat", "和它说了一会儿话。", { within: 10 * 60 * 1000 });
+            addJournal("chat", "和它说了一会儿话。", {
+              within: 10 * 60 * 1000,
+            });
           } else if (!el.chatInput.value && outgoing) {
             el.chatInput.value = outgoing;
           }
         } else if (Date.now() - started > 125000) {
           stopPoll();
           if (index >= 0) {
-            S.chats[index] = { ...chat, status: "failed", error: "等了太久没有回音，再试一次吧。" };
+            S.chats[index] = {
+              ...chat,
+              status: "failed",
+              error: "等了太久没有回音，再试一次吧。",
+            };
           }
           if (!el.chatInput.value && outgoing) el.chatInput.value = outgoing;
           renderChat();
@@ -1815,12 +2065,33 @@
     setSending(true);
     S.lastOutgoing = clean;
     const at = nowIso();
-    S.chats.push({ id: uid("u"), role: "user", text: clean, at, source: "local", status: "ok", error: null, sessionId: null });
-    S.chats.push({ id: uid("p"), role: "penguin", text: "", at, source: "model", status: "pending", error: null, sessionId: null });
+    S.chats.push({
+      id: uid("u"),
+      role: "user",
+      text: clean,
+      at,
+      source: "local",
+      status: "ok",
+      error: null,
+      sessionId: null,
+    });
+    S.chats.push({
+      id: uid("p"),
+      role: "penguin",
+      text: "",
+      at,
+      source: "model",
+      status: "pending",
+      error: null,
+      sessionId: null,
+    });
     renderChat();
     el.chatInput.value = "";
     try {
-      const res = await api("/chat", { method: "POST", body: { text: clean, scene: sceneHint() } });
+      const res = await api("/chat", {
+        method: "POST",
+        body: { text: clean, scene: sceneHint() },
+      });
       // 用服务端的记录覆盖本地乐观写入（会话 id 在服务端）
       try {
         const state = await api("/state");
@@ -1837,7 +2108,11 @@
     } catch (error) {
       setSending(false);
       const pending = S.chats[S.chats.length - 1];
-      if (pending && pending.role === "penguin" && pending.status === "pending") {
+      if (
+        pending &&
+        pending.role === "penguin" &&
+        pending.status === "pending"
+      ) {
         pending.status = "failed";
         pending.error = error.message;
       }
@@ -1925,8 +2200,12 @@
     renderNow();
     // 退出后回到原场景：让它过几秒再自己安排
     S.intentUntil = Math.min(S.intentUntil, Date.now() + 6000);
-    const back = S.ui.lastFocus && S.ui.lastFocus.isConnected ? S.ui.lastFocus : document.querySelector('.act[data-action="play"]');
-    if (back && typeof back.focus === "function") back.focus({ preventScroll: true });
+    const back =
+      S.ui.lastFocus && S.ui.lastFocus.isConnected
+        ? S.ui.lastFocus
+        : document.querySelector('.act[data-action="play"]');
+    if (back && typeof back.focus === "function")
+      back.focus({ preventScroll: true });
     scheduleSave();
   }
 
@@ -1972,13 +2251,19 @@
       node.classList.toggle("is-matched", matched);
       node.setAttribute("aria-pressed", String(open));
       const card = cardOf(id);
-      node.setAttribute("aria-label", open && card ? `第 ${Number(node.dataset.i) + 1} 张牌，${pairLabel(card.pair)}` : `第 ${Number(node.dataset.i) + 1} 张牌，未翻开`);
+      node.setAttribute(
+        "aria-label",
+        open && card
+          ? `第 ${Number(node.dataset.i) + 1} 张牌，${pairLabel(card.pair)}`
+          : `第 ${Number(node.dataset.i) + 1} 张牌，未翻开`,
+      );
     });
     updateGameStats();
   }
 
   function updateGameStats() {
-    if (el.gameMoves) el.gameMoves.textContent = String((S.game && S.game.moves) || 0);
+    if (el.gameMoves)
+      el.gameMoves.textContent = String((S.game && S.game.moves) || 0);
     if (el.gameTime) el.gameTime.textContent = clockText(gameElapsedMs());
   }
 
@@ -2017,7 +2302,12 @@
       paintGameCards();
       renderGameBoard();
       if (stage) stage.nudge();
-      showBubble(pick([`${pairLabel(first.pair)}，配上了。`, "这一对找到了，尾巴轻轻晃。"]));
+      showBubble(
+        pick([
+          `${pairLabel(first.pair)}，配上了。`,
+          "这一对找到了，尾巴轻轻晃。",
+        ]),
+      );
       showGameNote(`配上了：${pairLabel(first.pair)}`);
       if (g.matched.length === g.cards.length) finishGame();
       else scheduleSave();
@@ -2044,18 +2334,27 @@
     if (!g || g.status !== "active") return;
     g.status = "won";
     g.finishedAt = nowIso();
-    g.elapsedMs = Math.max(0, Date.parse(g.finishedAt) - Date.parse(g.startedAt));
+    g.elapsedMs = Math.max(
+      0,
+      Date.parse(g.finishedAt) - Date.parse(g.startedAt),
+    );
     S.gameUpdatedAt = g.finishedAt;
     const stats = S.progress.stats;
     stats.gameWins += 1;
     if (!stats.firstGameWinAt) stats.firstGameWinAt = g.finishedAt;
-    if (!stats.gameBestMoves || g.moves < stats.gameBestMoves) stats.gameBestMoves = g.moves;
-    if (!stats.gameBestMs || g.elapsedMs < stats.gameBestMs) stats.gameBestMs = g.elapsedMs;
+    if (!stats.gameBestMoves || g.moves < stats.gameBestMoves)
+      stats.gameBestMoves = g.moves;
+    if (!stats.gameBestMs || g.elapsedMs < stats.gameBestMs)
+      stats.gameBestMs = g.elapsedMs;
     S.progressUpdatedAt = g.finishedAt;
-    addJournal("game-win", `一起翻牌：${g.moves} 步、${fmtDuration(g.elapsedMs)}，六对都找齐了。`, {
-      merge: false,
-      minutes: g.elapsedMs / 60000,
-    });
+    addJournal(
+      "game-win",
+      `一起翻牌：${g.moves} 步、${fmtDuration(g.elapsedMs)}，六对都找齐了。`,
+      {
+        merge: false,
+        minutes: g.elapsedMs / 60000,
+      },
+    );
     S.needs.mood = clamp(S.needs.mood + moodGain(4));
     renderMeters();
     renderNow();
@@ -2090,7 +2389,8 @@
     const nodes = [...el.gameGrid.querySelectorAll("[data-card]")];
     if (!nodes.length) return;
     const current = nodes.indexOf(document.activeElement);
-    const next = current < 0 ? 0 : (current + delta + nodes.length) % nodes.length;
+    const next =
+      current < 0 ? 0 : (current + delta + nodes.length) % nodes.length;
     nodes[next].focus({ preventScroll: true });
   }
 
@@ -2098,22 +2398,32 @@
     // 陪伴计时还在走：先问清楚，绝不无声取消
     if (companionLive()) {
       const c = S.companion;
-      showChoice(`它正${companionModeLabel(c)}，还剩 ${clockText(companionRemaining(c))}。要先结束这次陪伴再玩吗？`, [
-        { label: "继续陪着", run: () => {} },
-        {
-          label: "结束陪伴再玩",
-          run: () => {
-            finishCompanion("ended").then(() => startGameWithPenguin());
+      showChoice(
+        `它正${companionModeLabel(c)}，还剩 ${clockText(companionRemaining(c))}。要先结束这次陪伴再玩吗？`,
+        [
+          { label: "继续陪着", run: () => {} },
+          {
+            label: "结束陪伴再玩",
+            run: () => {
+              finishCompanion("ended").then(() => startGameWithPenguin());
+            },
           },
-        },
-        { label: "算了", run: () => {} },
-      ]);
+          { label: "算了", run: () => {} },
+        ],
+      );
       return;
     }
     const g = S.game;
-    const resumable = !!(g && g.status === "active" && g.matched.length < g.cards.length);
+    const resumable = !!(
+      g &&
+      g.status === "active" &&
+      g.matched.length < g.cards.length
+    );
     const options = [
-      { label: resumable ? "接着上一局" : "陪它玩", run: () => startGameWithPenguin() },
+      {
+        label: resumable ? "接着上一局" : "陪它玩",
+        run: () => startGameWithPenguin(),
+      },
       resumable
         ? {
             label: "重新洗牌",
@@ -2125,12 +2435,15 @@
         : null,
       {
         label: "看它自己玩",
-        run: () => requestPlay({ log: ACTIONS.play.log, bubble: ACTIONS.play.bubble }),
+        run: () =>
+          requestPlay({ log: ACTIONS.play.log, bubble: ACTIONS.play.bubble }),
       },
       { label: "算了", run: () => {} },
     ].filter(Boolean);
     showChoice(
-      resumable ? `上一局还剩 ${6 - g.matched.length / 2} 对没找，接着来？` : "手柄就在旁边，要一起翻牌吗？",
+      resumable
+        ? `上一局还剩 ${6 - g.matched.length / 2} 对没找，接着来？`
+        : "手柄就在旁边，要一起翻牌吗？",
       options,
     );
   }
@@ -2172,9 +2485,14 @@
     for (const def of MEMORIALS) {
       if (memorialUnlockedAt(def.id)) continue;
       if (!def.ready(S.progress.stats)) continue;
-      const when = def.date(S.progress.stats) || (opts.silent ? null : nowIso());
+      const when =
+        def.date(S.progress.stats) || (opts.silent ? null : nowIso());
       if (!when) continue;
-      S.progress.memorials.push({ id: def.id, unlockedAt: when, evidence: def.evidence(S.progress.stats) });
+      S.progress.memorials.push({
+        id: def.id,
+        unlockedAt: when,
+        evidence: def.evidence(S.progress.stats),
+      });
       changed = true;
       if (!opts.silent) {
         fresh.push(def);
@@ -2188,7 +2506,11 @@
     }
     if (fresh.length) {
       // 同一次里解锁多张只弹一条，避免连发
-      showToast(fresh.length === 1 ? `解锁纪念「${fresh[0].name}」` : `解锁 ${fresh.length} 张纪念：${fresh.map((def) => def.name).join("、")}`);
+      showToast(
+        fresh.length === 1
+          ? `解锁纪念「${fresh[0].name}」`
+          : `解锁 ${fresh.length} 张纪念：${fresh.map((def) => def.name).join("、")}`,
+      );
     }
     return fresh;
   }
@@ -2206,13 +2528,17 @@
 
   function memorialCardHtml(def, unlockedAt, evidence) {
     const got = !!unlockedAt;
-    const when = got ? `${dayLabel(dayKey(unlockedAt))} · ${hhmm(unlockedAt)}` : "还没解锁";
+    const when = got
+      ? `${dayLabel(dayKey(unlockedAt))} · ${hhmm(unlockedAt)}`
+      : "还没解锁";
     return (
       `<article class="mem${got ? " is-on" : ""}" data-mem="${esc(def.id)}">` +
       `<span class="mem__seal" aria-hidden="true">${got ? "✦" : "·"}</span>` +
       `<div class="mem__body"><h4>${esc(def.name)}</h4><p class="mem__cond">${esc(def.cond)}</p>` +
       `<p class="mem__meta">${esc(when)}${got && evidence ? ` · ${esc(evidence)}` : ""}</p></div>` +
-      (got ? `<button class="mem__open" type="button" data-mem-open="${esc(def.id)}">查看</button>` : "") +
+      (got
+        ? `<button class="mem__open" type="button" data-mem-open="${esc(def.id)}">查看</button>`
+        : "") +
       `</article>`
     );
   }
@@ -2221,7 +2547,11 @@
     if (!el.memorialList) return;
     el.memorialList.innerHTML = MEMORIALS.map((def) => {
       const entry = S.progress.memorials.find((item) => item.id === def.id);
-      return memorialCardHtml(def, entry ? entry.unlockedAt : null, entry ? entry.evidence : "");
+      return memorialCardHtml(
+        def,
+        entry ? entry.unlockedAt : null,
+        entry ? entry.evidence : "",
+      );
     }).join("");
   }
 
@@ -2232,7 +2562,9 @@
     el.memviewName.textContent = def.name;
     el.memviewDate.textContent = `${dayLabel(dayKey(entry.unlockedAt))} · ${hhmm(entry.unlockedAt)}`;
     el.memviewNote.textContent = def.note;
-    el.memviewEv.textContent = entry.evidence ? `那一刻：${entry.evidence}` : "";
+    el.memviewEv.textContent = entry.evidence
+      ? `那一刻：${entry.evidence}`
+      : "";
     el.memview.hidden = false;
     S.ui.memOpen = id;
     el.memviewClose.focus({ preventScroll: true });
@@ -2279,13 +2611,28 @@
     const showAct = !!(el.photoOptAct && el.photoOptAct.checked);
     const lines = [];
     if (showName) {
-      lines.push({ text: S.profile.hutName, font: '600 46px "Songti SC", "STSong", "Noto Serif SC", serif', color: "#fdf8ef", height: 58 });
+      lines.push({
+        text: S.profile.hutName,
+        font: '600 46px "Songti SC", "STSong", "Noto Serif SC", serif',
+        color: "#fdf8ef",
+        height: 58,
+      });
     }
     if (showDate) {
-      lines.push({ text: photoDateText(), font: '400 23px "Microsoft YaHei UI", "Noto Sans SC", sans-serif', color: "rgba(253,248,239,0.84)", height: 32 });
+      lines.push({
+        text: photoDateText(),
+        font: '400 23px "Microsoft YaHei UI", "Noto Sans SC", sans-serif',
+        color: "rgba(253,248,239,0.84)",
+        height: 32,
+      });
     }
     if (showAct) {
-      lines.push({ text: photoActivityText(), font: '400 23px "Microsoft YaHei UI", "Noto Sans SC", sans-serif', color: "rgba(253,248,239,0.84)", height: 32 });
+      lines.push({
+        text: photoActivityText(),
+        font: '400 23px "Microsoft YaHei UI", "Noto Sans SC", sans-serif',
+        color: "rgba(253,248,239,0.84)",
+        height: 32,
+      });
     }
     if (!lines.length) return;
     const padX = 36;
@@ -2297,7 +2644,10 @@
       textWidth = Math.max(textWidth, ctx.measureText(line.text).width);
     }
     const boxW = textWidth + padX * 2;
-    const boxH = lines.reduce((sum, line) => sum + line.height, 0) + gap * (lines.length - 1) + padY * 2;
+    const boxH =
+      lines.reduce((sum, line) => sum + line.height, 0) +
+      gap * (lines.length - 1) +
+      padY * 2;
     const boxX = 52;
     const boxY = PHOTO_H - boxH - 46;
     ctx.save();
@@ -2323,7 +2673,8 @@
 
   /** 合成当前房间 + 角色（1536×1024，和原始素材同尺寸，不拉伸） */
   function buildPhotoCanvas() {
-    if (!stage || typeof stage.compose !== "function") return { ok: false, reason: "场景还没准备好" };
+    if (!stage || typeof stage.compose !== "function")
+      return { ok: false, reason: "场景还没准备好" };
     const canvas = document.createElement("canvas");
     canvas.width = PHOTO_W;
     canvas.height = PHOTO_H;
@@ -2335,7 +2686,8 @@
     } catch (error) {
       return { ok: false, reason: `合成出错：${error.message}` };
     }
-    if (!result || !result.ok) return { ok: false, reason: (result && result.reason) || "合成失败" };
+    if (!result || !result.ok)
+      return { ok: false, reason: (result && result.reason) || "合成失败" };
     drawPhotoCaption(ctx);
     return { ok: true, canvas };
   }
@@ -2382,7 +2734,8 @@
     S.ui.photoOpen = false;
     el.photoStage.replaceChildren();
     lastPhotoCanvas = null;
-    if (S.ui.lastFocus && S.ui.lastFocus.isConnected) S.ui.lastFocus.focus({ preventScroll: true });
+    if (S.ui.lastFocus && S.ui.lastFocus.isConnected)
+      S.ui.lastFocus.focus({ preventScroll: true });
   }
 
   function photoFileName() {
@@ -2392,7 +2745,10 @@
   }
 
   function savePhoto() {
-    const canvas = lastPhotoCanvas && lastPhotoCanvas.isConnected ? lastPhotoCanvas : renderPhotoPreview();
+    const canvas =
+      lastPhotoCanvas && lastPhotoCanvas.isConnected
+        ? lastPhotoCanvas
+        : renderPhotoPreview();
     if (!canvas) return;
     const name = photoFileName();
     if (el.photoSave) el.photoSave.disabled = true;
@@ -2476,7 +2832,13 @@
         st.firstCompanionAt = "2026-11-20T10:00:00";
         st.lastCompanionAt = "2026-11-25T10:00:00";
         st.first45At = "2026-11-24T10:00:00";
-        st.activityDays = ["2026-11-20", "2026-11-21", "2026-11-22", "2026-11-24", "2026-11-25"];
+        st.activityDays = [
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-24",
+          "2026-11-25",
+        ];
         return st;
       },
     },
@@ -2566,7 +2928,10 @@
     if (!S.booted) return false;
     setSaveChip("saving", "保存中");
     try {
-      const res = await api("/state", { method: "POST", body: { doc: toDoc() } });
+      const res = await api("/state", {
+        method: "POST",
+        body: { doc: toDoc() },
+      });
       S.savedAt = res.savedAt || nowIso();
       S.dirty = false;
       setSaveChip("idle", "已保存");
@@ -2664,7 +3029,9 @@
       if (btn) setPanel(btn.dataset.panel);
     });
 
-    el.settingsBtn.addEventListener("click", () => setSettings(el.settings.hidden));
+    el.settingsBtn.addEventListener("click", () =>
+      setSettings(el.settings.hidden),
+    );
     el.closeSettings.addEventListener("click", () => setSettings(false));
     el.curtainBtn.addEventListener("click", () => handleShot("window"));
     el.lampBtn.addEventListener("click", () => handleShot("lamp"));
@@ -2774,7 +3141,9 @@
         S.ui.editingNoteId = id;
         S.ui.pendingDeleteId = null;
         renderNotes();
-        const input = el.noteList.querySelector(`.note[data-id="${id}"] [data-edit]`);
+        const input = el.noteList.querySelector(
+          `.note[data-id="${id}"] [data-edit]`,
+        );
         if (input) {
           input.focus({ preventScroll: true });
           input.setSelectionRange(input.value.length, input.value.length);
@@ -2848,9 +3217,10 @@
     /* -------------------------- 内部调试 -------------------------- */
 
     if (el.debugOpen) el.debugOpen.addEventListener("click", openDebug);
-    if (el.debugClose) el.debugClose.addEventListener("click", () => {
-      el.debugPad.hidden = true;
-    });
+    if (el.debugClose)
+      el.debugClose.addEventListener("click", () => {
+        el.debugPad.hidden = true;
+      });
 
     el.nickname.addEventListener("change", () => {
       S.profile.nickname = el.nickname.value.trim().slice(0, 12) || "小企鹅";
@@ -2872,7 +3242,12 @@
       if (S.dirty && S.booted) {
         try {
           const body = JSON.stringify({ doc: toDoc() });
-          fetch(API + "/state", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true });
+          fetch(API + "/state", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body,
+            keepalive: true,
+          });
         } catch (error) {
           /* 关闭时尽力而为 */
         }
@@ -2901,14 +3276,24 @@
     if (!value || typeof value !== "object" || !value.id) return null;
     const statuses = ["active", "paused", "done", "ended"];
     const status = statuses.includes(value.status) ? value.status : "ended";
-    const targetMs = Math.min(3 * 60 * 60 * 1000, Math.max(3000, Number(value.targetMs) || 15 * 60000));
-    const accumulatedMs = Math.min(3 * 60 * 60 * 1000, Math.max(0, Number(value.accumulatedMs) || 0));
+    const targetMs = Math.min(
+      3 * 60 * 60 * 1000,
+      Math.max(3000, Number(value.targetMs) || 15 * 60000),
+    );
+    const accumulatedMs = Math.min(
+      3 * 60 * 60 * 1000,
+      Math.max(0, Number(value.accumulatedMs) || 0),
+    );
     const runningSince =
-      status === "active" && value.runningSince && Number.isFinite(Date.parse(value.runningSince))
+      status === "active" &&
+      value.runningSince &&
+      Number.isFinite(Date.parse(value.runningSince))
         ? value.runningSince
         : null;
     const completedMs =
-      value.completedMs != null && Number.isFinite(Number(value.completedMs)) ? Number(value.completedMs) : null;
+      value.completedMs != null && Number.isFinite(Number(value.completedMs))
+        ? Number(value.completedMs)
+        : null;
     return {
       id: String(value.id),
       mode: value.mode === "tend" ? "tend" : "read",
@@ -2942,7 +3327,8 @@
       };
     }
     if (doc.needs) {
-      const num = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
+      const num = (value, fallback) =>
+        Number.isFinite(Number(value)) ? Number(value) : fallback;
       S.needs = {
         energy: clamp(num(doc.needs.energy, 60)),
         fullness: clamp(num(doc.needs.fullness, 60)),
@@ -2953,7 +3339,9 @@
     S.chats = Array.isArray(doc.chats) ? doc.chats : [];
     S.notes = Array.isArray(doc.notes)
       ? doc.notes
-          .filter((note) => note && typeof note.text === "string" && note.text.trim())
+          .filter(
+            (note) => note && typeof note.text === "string" && note.text.trim(),
+          )
           .slice(0, NOTES_MAX)
           .map((note) => ({
             id: note.id || uid("n"),
@@ -2973,7 +3361,10 @@
             kind: item.kind || "misc",
             text: String(item.text).slice(0, 160),
             count: Number(item.count) > 1 ? Number(item.count) : 1,
-            minutes: typeof item.minutes === "number" && Number.isFinite(item.minutes) ? item.minutes : null,
+            minutes:
+              typeof item.minutes === "number" && Number.isFinite(item.minutes)
+                ? item.minutes
+                : null,
           }))
       : [];
     S.companion = normalizeCompanion(doc.companion);
@@ -2997,12 +3388,20 @@
     if (!value || typeof value !== "object") return null;
     const cards = Array.isArray(value.cards)
       ? value.cards
-          .filter((card) => card && typeof card.id === "string" && typeof card.pair === "string")
+          .filter(
+            (card) =>
+              card &&
+              typeof card.id === "string" &&
+              typeof card.pair === "string",
+          )
           .map((card) => ({ id: String(card.id), pair: String(card.pair) }))
       : [];
     const ids = new Set(cards.map((card) => card.id));
     if (cards.length !== 12 || ids.size !== 12) return null;
-    const clean = (list) => (Array.isArray(list) ? [...new Set(list.map(String).filter((id) => ids.has(id)))] : []);
+    const clean = (list) =>
+      Array.isArray(list)
+        ? [...new Set(list.map(String).filter((id) => ids.has(id)))]
+        : [];
     const status = value.status === "won" ? "won" : "active";
     return {
       id: String(value.id || uid("gm")),
@@ -3010,33 +3409,64 @@
       matched: clean(value.matched),
       flipped: clean(value.flipped).slice(0, 2),
       moves: Math.max(0, Math.min(999, Number(value.moves) || 0)),
-      startedAt: value.startedAt && Number.isFinite(Date.parse(value.startedAt)) ? value.startedAt : nowIso(),
+      startedAt:
+        value.startedAt && Number.isFinite(Date.parse(value.startedAt))
+          ? value.startedAt
+          : nowIso(),
       status,
-      finishedAt: status === "won" && value.finishedAt ? value.finishedAt : null,
-      elapsedMs: status === "won" && Number.isFinite(Number(value.elapsedMs)) ? Number(value.elapsedMs) : null,
+      finishedAt:
+        status === "won" && value.finishedAt ? value.finishedAt : null,
+      elapsedMs:
+        status === "won" && Number.isFinite(Number(value.elapsedMs))
+          ? Number(value.elapsedMs)
+          : null,
     };
   }
 
   function normalizeProgressDoc(value) {
     const stats = blankStats();
-    const src = value && value.stats && typeof value.stats === "object" ? value.stats : null;
+    const src =
+      value && value.stats && typeof value.stats === "object"
+        ? value.stats
+        : null;
     if (src) {
-      stats.companionDone = Math.max(0, Math.min(9999, Number(src.companionDone) || 0));
-      stats.companionDoneMs = Math.max(0, Math.min(9999 * 3600000, Number(src.companionDoneMs) || 0));
-      stats.companionDone45 = Math.max(0, Math.min(9999, Number(src.companionDone45) || 0));
+      stats.companionDone = Math.max(
+        0,
+        Math.min(9999, Number(src.companionDone) || 0),
+      );
+      stats.companionDoneMs = Math.max(
+        0,
+        Math.min(9999 * 3600000, Number(src.companionDoneMs) || 0),
+      );
+      stats.companionDone45 = Math.max(
+        0,
+        Math.min(9999, Number(src.companionDone45) || 0),
+      );
       stats.noteSaved = Math.max(0, Math.min(9999, Number(src.noteSaved) || 0));
       stats.gameWins = Math.max(0, Math.min(9999, Number(src.gameWins) || 0));
       // 最好成绩只跟着真实通关走；0 步 / 0 毫秒都当作没有
       stats.gameBestMoves =
-        stats.gameWins > 0 && Number(src.gameBestMoves) > 0 && Number.isFinite(Number(src.gameBestMoves))
+        stats.gameWins > 0 &&
+        Number(src.gameBestMoves) > 0 &&
+        Number.isFinite(Number(src.gameBestMoves))
           ? Number(src.gameBestMoves)
           : null;
       stats.gameBestMs =
-        stats.gameWins > 0 && Number(src.gameBestMs) > 0 && Number.isFinite(Number(src.gameBestMs))
+        stats.gameWins > 0 &&
+        Number(src.gameBestMs) > 0 &&
+        Number.isFinite(Number(src.gameBestMs))
           ? Number(src.gameBestMs)
           : null;
       stats.activityDays = Array.isArray(src.activityDays)
-        ? [...new Set(src.activityDays.map(String).filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)))].sort().slice(-120)
+        ? [
+            ...new Set(
+              src.activityDays
+                .map(String)
+                .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)),
+            ),
+          ]
+            .sort()
+            .slice(-120)
         : [];
       stats.firstCompanionAt = src.firstCompanionAt || null;
       stats.lastCompanionAt = src.lastCompanionAt || null;
@@ -3046,11 +3476,21 @@
       stats.seededAt = src.seededAt || null;
     }
     const seen = new Set();
-    const memorials = (value && Array.isArray(value.memorials) ? value.memorials : []).flatMap((entry) => {
-      if (!entry || typeof entry.id !== "string" || !entry.unlockedAt) return [];
-      if (!Number.isFinite(Date.parse(entry.unlockedAt)) || seen.has(entry.id)) return [];
+    const memorials = (
+      value && Array.isArray(value.memorials) ? value.memorials : []
+    ).flatMap((entry) => {
+      if (!entry || typeof entry.id !== "string" || !entry.unlockedAt)
+        return [];
+      if (!Number.isFinite(Date.parse(entry.unlockedAt)) || seen.has(entry.id))
+        return [];
       seen.add(entry.id);
-      return [{ id: entry.id, unlockedAt: entry.unlockedAt, evidence: String(entry.evidence || "") }];
+      return [
+        {
+          id: entry.id,
+          unlockedAt: entry.unlockedAt,
+          evidence: String(entry.evidence || ""),
+        },
+      ];
     });
     return { stats, memorials };
   }
@@ -3072,7 +3512,8 @@
     let loaded = false;
     try {
       const state = await api("/state");
-      if (state && state.doc && (state.doc.savedAt || state.doc.profile)) loaded = applyDoc(state.doc);
+      if (state && state.doc && (state.doc.savedAt || state.doc.profile))
+        loaded = applyDoc(state.doc);
     } catch (error) {
       showToast(`读存档失败：${error.message}`);
     }
@@ -3091,7 +3532,9 @@
     if (loaded) {
       const note = settleOffline(S.savedAt || nowIso());
       if (note) addLog(note);
-      const lastChat = S.chats.filter((item) => item.status === "pending").slice(-1)[0];
+      const lastChat = S.chats
+        .filter((item) => item.status === "pending")
+        .slice(-1)[0];
       if (lastChat) startPoll(lastChat.id, "");
     }
 
@@ -3120,7 +3563,9 @@
     if (!S.log.length) addLog("小屋收拾好了，企鹅在等你说句话。");
 
     // 内部调试面板只在 ?debug=1 时露出来
-    const debugMode = new URLSearchParams(location.search).get("debug") === "1" || location.hash === "#debug";
+    const debugMode =
+      new URLSearchParams(location.search).get("debug") === "1" ||
+      location.hash === "#debug";
     if (debugMode && el.debugOpen) el.debugOpen.hidden = false;
 
     setInterval(tickNeeds, 1000);
@@ -3162,13 +3607,25 @@
         flip: (id) => flipCard(id),
         finish: () => finishGame(),
         state: () => (S.game ? JSON.parse(JSON.stringify(S.game)) : null),
-        pairs: () => (S.game ? S.game.cards.map((card) => ({ id: card.id, pair: card.pair })) : []),
+        pairs: () =>
+          S.game
+            ? S.game.cards.map((card) => ({ id: card.id, pair: card.pair }))
+            : [],
       },
       // 纪念条件：用假数据演算，不写存档
       previewMemorials: (stats) => previewMemorials(stats || blankStats()),
       blankStats,
-      scenarios: () => DEBUG_SCENARIOS.map((item) => ({ title: item.title, result: previewMemorials(item.build()) })),
-      realMemorials: () => MEMORIALS.map((def) => ({ id: def.id, unlocked: !!memorialUnlockedAt(def.id), at: memorialUnlockedAt(def.id) })),
+      scenarios: () =>
+        DEBUG_SCENARIOS.map((item) => ({
+          title: item.title,
+          result: previewMemorials(item.build()),
+        })),
+      realMemorials: () =>
+        MEMORIALS.map((def) => ({
+          id: def.id,
+          unlocked: !!memorialUnlockedAt(def.id),
+          at: memorialUnlockedAt(def.id),
+        })),
       progress: () => JSON.parse(JSON.stringify(S.progress)),
       // 合照：返回 canvas（不下载），用于核对画面
       photo: {

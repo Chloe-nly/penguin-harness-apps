@@ -6,8 +6,8 @@
     "version": "2026.11.29.1",
     "appCenter": {
       "show": true,
-      "title": "Penguin Hut",
-      "titleZh": "企鹅小屋",
+      "title": "Penguin Hut · Virtual Pet",
+      "titleZh": "企鹅小屋 · 陪伴宠物",
       "icon": "ui/icon.svg"
     },
     "modules": [
@@ -27,8 +27,8 @@
             {
               "id": "penguin-hut.main",
               "key": "main",
-              "title": "Penguin Hut",
-              "titleZh": "企鹅小屋",
+              "title": "Penguin Hut · Virtual Pet",
+              "titleZh": "企鹅小屋 · 陪伴宠物",
               "renderer": {
                 "iframe": {
                   "src": "ui/index.html"

@@ -1,4 +1,7 @@
-import type { WorkbenchPackage, WorkbenchResponse } from "@prismshadow/penguin-server/plugin";
+import type {
+  WorkbenchPackage,
+  WorkbenchResponse,
+} from "@prismshadow/penguin-server/plugin";
 
 /* ------------------------------------------------------------------ *
  * 企鹅小屋 · 服务端
@@ -195,7 +198,10 @@ const DEFAULT_DOC: Doc = {
   version: DOC_VERSION,
   profile: { nickname: "小企鹅", hutName: "企鹅小屋" },
   room: "bedroom",
-  props: { bedroom: { lamp: false, curtain: true }, living: { lamp: false, curtain: true } },
+  props: {
+    bedroom: { lamp: false, curtain: true },
+    living: { lamp: false, curtain: true },
+  },
   needs: { energy: 82, fullness: 66, mood: 78 },
   savedAt: new Date().toISOString(),
   activity: "发呆",
@@ -227,7 +233,9 @@ function newId(prefix: string): string {
 }
 
 function asObject(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
 function asArray(value: unknown): unknown[] {
@@ -245,18 +253,31 @@ function clampText(text: string, max: number): string {
 
 /** 小纸条保留换行（用户怎么写就怎么存），只修剪首尾 */
 function cleanNoteText(value: unknown): string {
-  const text = typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "";
+  const text =
+    typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "";
   return text.length > NOTE_MAX ? text.slice(0, NOTE_MAX) : text;
 }
 
-function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
-  const num = typeof value === "number" ? value : Number.parseFloat(String(value));
+function clampNumber(
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  const num =
+    typeof value === "number" ? value : Number.parseFloat(String(value));
   if (!Number.isFinite(num)) return fallback;
   return Math.min(max, Math.max(min, Math.round(num)));
 }
 
-function clampFloat(value: unknown, min: number, max: number, fallback: number): number {
-  const num = typeof value === "number" ? value : Number.parseFloat(String(value));
+function clampFloat(
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  const num =
+    typeof value === "number" ? value : Number.parseFloat(String(value));
   if (!Number.isFinite(num)) return fallback;
   return Math.min(max, Math.max(min, num));
 }
@@ -292,7 +313,9 @@ function normalizeLog(value: unknown): LogEntry[] {
       const item = asObject(entry);
       const text = clampText(str(item?.text), 140);
       if (!item || !text) return [];
-      return [{ id: str(item.id) || newId("l"), at: str(item.at) || nowIso(), text }];
+      return [
+        { id: str(item.id) || newId("l"), at: str(item.at) || nowIso(), text },
+      ];
     })
     .slice(0, LOG_LIMIT);
 }
@@ -303,7 +326,9 @@ function normalizeChat(value: unknown): ChatMsg | null {
   if (!item || !id) return null;
   const role: "user" | "penguin" = item.role === "user" ? "user" : "penguin";
   const status: ChatStatus =
-    item.status === "pending" || item.status === "ok" || item.status === "failed"
+    item.status === "pending" ||
+    item.status === "ok" ||
+    item.status === "failed"
       ? item.status
       : item.role === "user"
         ? "ok"
@@ -311,7 +336,10 @@ function normalizeChat(value: unknown): ChatMsg | null {
   return {
     id,
     role,
-    text: clampText(typeof item.text === "string" ? item.text : "", role === "user" ? MAX_MESSAGE : MAX_REPLY),
+    text: clampText(
+      typeof item.text === "string" ? item.text : "",
+      role === "user" ? MAX_MESSAGE : MAX_REPLY,
+    ),
     at: str(item.at) || nowIso(),
     source: item.source === "local" ? "local" : "model",
     status,
@@ -345,7 +373,10 @@ function normalizeJournal(value: unknown): JournalEntry | null {
     kind,
     text,
     count: clampNumber(item.count, 1, 999, 1),
-    minutes: typeof item.minutes === "number" && Number.isFinite(item.minutes) ? clampFloat(item.minutes, 0, 600, 0) : null,
+    minutes:
+      typeof item.minutes === "number" && Number.isFinite(item.minutes)
+        ? clampFloat(item.minutes, 0, 600, 0)
+        : null,
   };
 }
 
@@ -354,12 +385,21 @@ function normalizeCompanion(value: unknown): Companion | null {
   if (!item) return null;
   const mode: CompanionMode = item.mode === "tend" ? "tend" : "read";
   const status: CompanionStatus =
-    item.status === "active" || item.status === "paused" || item.status === "done" || item.status === "ended"
+    item.status === "active" ||
+    item.status === "paused" ||
+    item.status === "done" ||
+    item.status === "ended"
       ? item.status
       : "ended";
-  const targetMs = clampNumber(item.targetMs, COMPANION_MIN_MS, COMPANION_MAX_MS, 15 * 60 * 1000);
+  const targetMs = clampNumber(
+    item.targetMs,
+    COMPANION_MIN_MS,
+    COMPANION_MAX_MS,
+    15 * 60 * 1000,
+  );
   const accumulatedMs = clampNumber(item.accumulatedMs, 0, COMPANION_MAX_MS, 0);
-  const runningSince = status === "active" ? isoOrNull(item.runningSince) : null;
+  const runningSince =
+    status === "active" ? isoOrNull(item.runningSince) : null;
   return {
     id: str(item.id) || newId("cp"),
     mode,
@@ -401,8 +441,20 @@ function normalizeGame(value: unknown): GameRound | null {
   const ids = new Set(cards.map((card) => card.id));
   // 牌面必须是完整的 12 张、id 不重复，否则宁可当作没有这一局
   if (cards.length !== GAME_CARDS || ids.size !== GAME_CARDS) return null;
-  const matched = [...new Set(asArray(item.matched).map(str).filter((id) => ids.has(id)))];
-  const flipped = [...new Set(asArray(item.flipped).map(str).filter((id) => ids.has(id)))].slice(0, 2);
+  const matched = [
+    ...new Set(
+      asArray(item.matched)
+        .map(str)
+        .filter((id) => ids.has(id)),
+    ),
+  ];
+  const flipped = [
+    ...new Set(
+      asArray(item.flipped)
+        .map(str)
+        .filter((id) => ids.has(id)),
+    ),
+  ].slice(0, 2);
   const status = item.status === "won" ? "won" : "active";
   return {
     id: str(item.id) || newId("gm"),
@@ -414,27 +466,46 @@ function normalizeGame(value: unknown): GameRound | null {
     status,
     finishedAt: status === "won" ? isoOrNull(item.finishedAt) : null,
     elapsedMs:
-      status === "won" && typeof item.elapsedMs === "number" && Number.isFinite(item.elapsedMs)
+      status === "won" &&
+      typeof item.elapsedMs === "number" &&
+      Number.isFinite(item.elapsedMs)
         ? clampNumber(item.elapsedMs, 0, 24 * 60 * 60 * 1000, 0)
         : null,
   };
 }
 
 function normalizeStatsObject(value: Record<string, unknown>): Stats {
-  const days = [...new Set(asArray(value.activityDays).map(str).filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)))].sort();
+  const days = [
+    ...new Set(
+      asArray(value.activityDays)
+        .map(str)
+        .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)),
+    ),
+  ].sort();
   const wins = clampNumber(value.gameWins, 0, 9999, 0);
   // 最好成绩只可能在真的通关之后存在：一局至少要翻 6 步，0 步或 0 毫秒都是空值
   const bestMoves =
-    wins > 0 && typeof value.gameBestMoves === "number" && Number.isFinite(value.gameBestMoves) && value.gameBestMoves > 0
+    wins > 0 &&
+    typeof value.gameBestMoves === "number" &&
+    Number.isFinite(value.gameBestMoves) &&
+    value.gameBestMoves > 0
       ? clampNumber(value.gameBestMoves, 6, 999, 6)
       : null;
   const bestMs =
-    wins > 0 && typeof value.gameBestMs === "number" && Number.isFinite(value.gameBestMs) && value.gameBestMs > 0
+    wins > 0 &&
+    typeof value.gameBestMs === "number" &&
+    Number.isFinite(value.gameBestMs) &&
+    value.gameBestMs > 0
       ? clampNumber(value.gameBestMs, 1, 24 * 60 * 60 * 1000, 1)
       : null;
   return {
     companionDone: clampNumber(value.companionDone, 0, 9999, 0),
-    companionDoneMs: clampNumber(value.companionDoneMs, 0, 9999 * 3600 * 1000, 0),
+    companionDoneMs: clampNumber(
+      value.companionDoneMs,
+      0,
+      9999 * 3600 * 1000,
+      0,
+    ),
     companionDone45: clampNumber(value.companionDone45, 0, 9999, 0),
     noteSaved: clampNumber(value.noteSaved, 0, 9999, 0),
     gameWins: wins,
@@ -458,8 +529,14 @@ function seedStatsFromJournal(journal: JournalEntry[]): Stats {
   const stats: Stats = { ...EMPTY_STATS, activityDays: [], seededAt: nowIso() };
   const done = journal.filter((entry) => entry.kind === "companion-done");
   const doneTimes = done.map((entry) => entry.at).sort();
-  const notes = journal.filter((entry) => entry.kind === "note").map((entry) => entry.at).sort();
-  const fortyFive = done.filter((entry) => (entry.minutes || 0) >= 44.5).map((entry) => entry.at).sort();
+  const notes = journal
+    .filter((entry) => entry.kind === "note")
+    .map((entry) => entry.at)
+    .sort();
+  const fortyFive = done
+    .filter((entry) => (entry.minutes || 0) >= 44.5)
+    .map((entry) => entry.at)
+    .sort();
   for (const entry of done) {
     const times = Math.max(1, entry.count || 1);
     stats.companionDone += times;
@@ -484,7 +561,9 @@ function seedStatsFromJournal(journal: JournalEntry[]): Stats {
 function normalizeProgress(value: unknown, journal: JournalEntry[]): Progress {
   const item = asObject(value);
   const statsIn = asObject(item?.stats);
-  const stats = statsIn ? normalizeStatsObject(statsIn) : seedStatsFromJournal(journal);
+  const stats = statsIn
+    ? normalizeStatsObject(statsIn)
+    : seedStatsFromJournal(journal);
   const seen = new Set<string>();
   const memorials = asArray(item?.memorials).flatMap((entry) => {
     const memorial = asObject(entry);
@@ -492,14 +571,24 @@ function normalizeProgress(value: unknown, journal: JournalEntry[]): Progress {
     const unlockedAt = isoOrNull(memorial?.unlockedAt);
     if (!id || !unlockedAt || seen.has(id)) return [];
     seen.add(id);
-    return [{ id, unlockedAt, evidence: clampText(str(memorial?.evidence), 120) }];
+    return [
+      { id, unlockedAt, evidence: clampText(str(memorial?.evidence), 120) },
+    ];
   });
   return { stats, memorials: memorials.slice(0, MEMORIAL_LIMIT) };
 }
 
 function normalizeDoc(value: unknown): Doc {
   const item = asObject(value);
-  if (!item) return { ...DEFAULT_DOC, log: [], chats: [], notes: [], journal: [], cooldowns: { pat: null, eat: null } };
+  if (!item)
+    return {
+      ...DEFAULT_DOC,
+      log: [],
+      chats: [],
+      notes: [],
+      journal: [],
+      cooldowns: { pat: null, eat: null },
+    };
   const profile = asObject(item.profile);
   const props = asObject(item.props);
   const needs = asObject(item.needs);
@@ -512,14 +601,24 @@ function normalizeDoc(value: unknown): Doc {
   return {
     version: DOC_VERSION,
     profile: {
-      nickname: clampText(str(profile?.nickname), 12) || DEFAULT_DOC.profile.nickname,
-      hutName: clampText(str(profile?.hutName), 16) || DEFAULT_DOC.profile.hutName,
+      nickname:
+        clampText(str(profile?.nickname), 12) || DEFAULT_DOC.profile.nickname,
+      hutName:
+        clampText(str(profile?.hutName), 16) || DEFAULT_DOC.profile.hutName,
     },
     room: normalizeRoom(item.room),
-    props: { bedroom: normalizeProps(props?.bedroom), living: normalizeProps(props?.living) },
+    props: {
+      bedroom: normalizeProps(props?.bedroom),
+      living: normalizeProps(props?.living),
+    },
     needs: {
       energy: clampNumber(needs?.energy, 0, 100, DEFAULT_DOC.needs.energy),
-      fullness: clampNumber(needs?.fullness, 0, 100, DEFAULT_DOC.needs.fullness),
+      fullness: clampNumber(
+        needs?.fullness,
+        0,
+        100,
+        DEFAULT_DOC.needs.fullness,
+      ),
       mood: clampNumber(needs?.mood, 0, 100, DEFAULT_DOC.needs.mood),
     },
     savedAt: str(item.savedAt) || nowIso(),
@@ -565,9 +664,19 @@ function isNewer(incomingAt: string | null, serverAt: string | null): boolean {
  * 提示词：一次对话带最少上下文，控制成本
  * ------------------------------------------------------------------ */
 
-const ROOM_LABEL: Record<RoomId, string> = { bedroom: "卧室兼书房", living: "客厅" };
-const PHASE_LABEL: Record<Phase, string> = { day: "白天", dusk: "傍晚", night: "夜里" };
-const COMPANION_LABEL: Record<CompanionMode, string> = { read: "陪我读书", tend: "陪我做事" };
+const ROOM_LABEL: Record<RoomId, string> = {
+  bedroom: "卧室兼书房",
+  living: "客厅",
+};
+const PHASE_LABEL: Record<Phase, string> = {
+  day: "白天",
+  dusk: "傍晚",
+  night: "夜里",
+};
+const COMPANION_LABEL: Record<CompanionMode, string> = {
+  read: "陪我读书",
+  tend: "陪我做事",
+};
 
 interface CompanionHint {
   mode: CompanionMode;
@@ -599,7 +708,8 @@ function normalizeHint(value: unknown): SceneHint | null {
   const needs = asObject(item.needs);
   return {
     room: normalizeRoom(item.room),
-    phase: item.phase === "night" ? "night" : item.phase === "dusk" ? "dusk" : "day",
+    phase:
+      item.phase === "night" ? "night" : item.phase === "dusk" ? "dusk" : "day",
     activity: clampText(str(item.activity), 40) || "发呆",
     needs: {
       energy: clampNumber(needs?.energy, 0, 100, 50),
@@ -616,8 +726,14 @@ function normalizeHint(value: unknown): SceneHint | null {
 function companionFromDoc(doc: Doc): CompanionHint | null {
   const c = doc.companion;
   if (!c || (c.status !== "active" && c.status !== "paused")) return null;
-  const running = c.status === "active" && c.runningSince ? Math.max(0, Date.now() - Date.parse(c.runningSince)) : 0;
-  return { mode: c.mode, remainingMs: Math.max(0, c.targetMs - c.accumulatedMs - running) };
+  const running =
+    c.status === "active" && c.runningSince
+      ? Math.max(0, Date.now() - Date.parse(c.runningSince))
+      : 0;
+  return {
+    mode: c.mode,
+    remainingMs: Math.max(0, c.targetMs - c.accumulatedMs - running),
+  };
 }
 
 function formatDuration(ms: number): string {
@@ -645,10 +761,16 @@ function sceneLine(scene: SceneHint, companion: CompanionHint | null): string {
     `正在：${companion ? COMPANION_LABEL[companion.mode] : scene.activity}`,
   ];
   if (companion) {
-    parts.push(`陪伴中：${COMPANION_LABEL[companion.mode]}${companion.remainingMs > 0 ? `（还剩 ${formatDuration(companion.remainingMs)}）` : "（刚到时间）"}`);
+    parts.push(
+      `陪伴中：${COMPANION_LABEL[companion.mode]}${companion.remainingMs > 0 ? `（还剩 ${formatDuration(companion.remainingMs)}）` : "（刚到时间）"}`,
+    );
   }
-  parts.push(`精力 ${scene.needs.energy}/100，饱腹 ${scene.needs.fullness}/100，心情 ${scene.needs.mood}/100`);
-  parts.push(`台灯${scene.lamp ? "开着" : "关着"}，窗帘${scene.curtain ? "拉开" : "合上"}`);
+  parts.push(
+    `精力 ${scene.needs.energy}/100，饱腹 ${scene.needs.fullness}/100，心情 ${scene.needs.mood}/100`,
+  );
+  parts.push(
+    `台灯${scene.lamp ? "开着" : "关着"}，窗帘${scene.curtain ? "拉开" : "合上"}`,
+  );
   return parts.join("；") + "。";
 }
 
@@ -660,10 +782,15 @@ function buildPrompt(doc: Doc, text: string, hint: SceneHint | null): string {
 
   const notes: string[] = ["", "【小纸条】主人亲手写下、希望你能记住的事："];
   if (doc.notes.length) {
-    for (const note of doc.notes.slice(0, NOTE_LIMIT)) notes.push(`- ${clampText(note.text, NOTE_MAX)}`);
-    notes.push("这些是主人明确写给你的记忆。可以自然地提到，但只能依据纸条上的内容；绝对不要编造纸条里没有的姓名、考试、偏好或共同经历，也不要把别处的对话当成你们的经历。");
+    for (const note of doc.notes.slice(0, NOTE_LIMIT))
+      notes.push(`- ${clampText(note.text, NOTE_MAX)}`);
+    notes.push(
+      "这些是主人明确写给你的记忆。可以自然地提到，但只能依据纸条上的内容；绝对不要编造纸条里没有的姓名、考试、偏好或共同经历，也不要把别处的对话当成你们的经历。",
+    );
   } else {
-    notes.push("（主人还没有写下要你记住的事。不要编造姓名、考试、偏好或共同经历。）");
+    notes.push(
+      "（主人还没有写下要你记住的事。不要编造姓名、考试、偏好或共同经历。）",
+    );
   }
 
   const companion = companionFromDoc(doc) || hint?.companion || null;
@@ -680,12 +807,18 @@ function buildPrompt(doc: Doc, text: string, hint: SceneHint | null): string {
 
   let journalLines: string[] = doc.journal
     .slice(0, 6)
-    .map((entry) => `- ${clockOf(entry.at)} ${clampText(entry.text, 60)}${entry.count > 1 ? `（×${entry.count}）` : ""}`);
+    .map(
+      (entry) =>
+        `- ${clockOf(entry.at)} ${clampText(entry.text, 60)}${entry.count > 1 ? `（×${entry.count}）` : ""}`,
+    );
 
   let historyLines: string[] = doc.chats
     .filter((chat) => chat.status === "ok" && chat.text)
     .slice(-4)
-    .map((chat) => `${chat.role === "user" ? "主人" : "你"}：${clampText(chat.text, 80)}`);
+    .map(
+      (chat) =>
+        `${chat.role === "user" ? "主人" : "你"}：${clampText(chat.text, 80)}`,
+    );
 
   const tail = [
     "",
@@ -703,14 +836,20 @@ function buildPrompt(doc: Doc, text: string, hint: SceneHint | null): string {
       ...intro,
       ...notes,
       ...sceneParts,
-      ...(journalLines.length ? ["", "【最近一起做的事】", ...journalLines] : []),
-      ...(historyLines.length ? ["", "【刚刚的对话，只作参考，不要复述】", ...historyLines] : []),
+      ...(journalLines.length
+        ? ["", "【最近一起做的事】", ...journalLines]
+        : []),
+      ...(historyLines.length
+        ? ["", "【刚刚的对话，只作参考，不要复述】", ...historyLines]
+        : []),
       ...tail,
     ].join("\n");
 
   // 超长时先丢较早的对话，再丢手账，纸条与场景始终保留
-  while (assemble().length > PROMPT_MAX && historyLines.length > 1) historyLines.shift();
-  while (assemble().length > PROMPT_MAX && journalLines.length > 1) journalLines.shift();
+  while (assemble().length > PROMPT_MAX && historyLines.length > 1)
+    historyLines.shift();
+  while (assemble().length > PROMPT_MAX && journalLines.length > 1)
+    journalLines.shift();
   return assemble();
 }
 
@@ -817,18 +956,31 @@ export default {
                       // 旧版页面只会提交老字段。缺字段时保留存档里的值，
                       // 不让一次旧客户端的保存把纸条、手账或陪伴计时清空。
                       const raw = asObject(body.doc) ?? {};
-                      const has = (key: string): boolean => Object.prototype.hasOwnProperty.call(raw, key);
+                      const has = (key: string): boolean =>
+                        Object.prototype.hasOwnProperty.call(raw, key);
                       const incoming = normalizeDoc(body.doc);
                       const doc = await load();
-                      if (!has("notes") || !isNewer(incoming.notesUpdatedAt, doc.notesUpdatedAt)) {
+                      if (
+                        !has("notes") ||
+                        !isNewer(incoming.notesUpdatedAt, doc.notesUpdatedAt)
+                      ) {
                         incoming.notes = doc.notes;
                         incoming.notesUpdatedAt = doc.notesUpdatedAt;
                       }
-                      if (!has("journal") || !isNewer(incoming.journalUpdatedAt, doc.journalUpdatedAt)) {
+                      if (
+                        !has("journal") ||
+                        !isNewer(
+                          incoming.journalUpdatedAt,
+                          doc.journalUpdatedAt,
+                        )
+                      ) {
                         incoming.journal = doc.journal;
                         incoming.journalUpdatedAt = doc.journalUpdatedAt;
                       }
-                      if (!has("chats") || !isNewer(incoming.chatsUpdatedAt, doc.chatsUpdatedAt)) {
+                      if (
+                        !has("chats") ||
+                        !isNewer(incoming.chatsUpdatedAt, doc.chatsUpdatedAt)
+                      ) {
                         incoming.chats = doc.chats;
                         incoming.chatsUpdatedAt = doc.chatsUpdatedAt;
                       }
@@ -837,33 +989,53 @@ export default {
                       } else if (
                         !incoming.companion &&
                         doc.companion &&
-                        (doc.companion.status === "active" || doc.companion.status === "paused")
+                        (doc.companion.status === "active" ||
+                          doc.companion.status === "paused")
                       ) {
                         // 不认识「陪伴」的旧页面保存时不会带它，别让一次顺手保存把计时无声取消
                         incoming.companion = doc.companion;
                       }
                       if (!has("cooldowns")) incoming.cooldowns = doc.cooldowns;
                       // 游戏进度与纪念计数同一套规则：更新的人才写得动
-                      if (!has("game") || !isNewer(incoming.gameUpdatedAt, doc.gameUpdatedAt)) {
+                      if (
+                        !has("game") ||
+                        !isNewer(incoming.gameUpdatedAt, doc.gameUpdatedAt)
+                      ) {
                         incoming.game = doc.game;
                         incoming.gameUpdatedAt = doc.gameUpdatedAt;
                       }
-                      if (!has("progress") || !isNewer(incoming.progressUpdatedAt, doc.progressUpdatedAt)) {
+                      if (
+                        !has("progress") ||
+                        !isNewer(
+                          incoming.progressUpdatedAt,
+                          doc.progressUpdatedAt,
+                        )
+                      ) {
                         incoming.progress = doc.progress;
                         incoming.progressUpdatedAt = doc.progressUpdatedAt;
                       }
                       // 只保留服务端还没回完的对话，避免把在途的模型回复丢掉
-                      const incomingIds = new Set(incoming.chats.map((chat) => chat.id));
-                      const inFlight = doc.chats.filter((chat) => chat.status === "pending" && !incomingIds.has(chat.id));
+                      const incomingIds = new Set(
+                        incoming.chats.map((chat) => chat.id),
+                      );
+                      const inFlight = doc.chats.filter(
+                        (chat) =>
+                          chat.status === "pending" &&
+                          !incomingIds.has(chat.id),
+                      );
                       const merged: Doc = {
                         ...incoming,
                         savedAt: nowIso(),
-                        chats: [...incoming.chats, ...inFlight].sort((a, b) => a.at.localeCompare(b.at)).slice(-CHAT_LIMIT),
+                        chats: [...incoming.chats, ...inFlight]
+                          .sort((a, b) => a.at.localeCompare(b.at))
+                          .slice(-CHAT_LIMIT),
                         log: incoming.log.slice(0, LOG_LIMIT),
                       };
                       if (inFlight.length) merged.chatsUpdatedAt = nowIso();
                       await save(merged);
-                      return { body: { savedAt: merged.savedAt, needs: merged.needs } };
+                      return {
+                        body: { savedAt: merged.savedAt, needs: merged.needs },
+                      };
                     });
                   }
 
@@ -872,9 +1044,15 @@ export default {
                   if (method === "GET" && path === "/preview") {
                     return await withLock(async () => {
                       const doc = await load();
-                      const text = clampText(str(req.query.text), MAX_MESSAGE) || "（预览）";
+                      const text =
+                        clampText(str(req.query.text), MAX_MESSAGE) ||
+                        "（预览）";
                       const phase: Phase =
-                        req.query.phase === "night" ? "night" : req.query.phase === "dusk" ? "dusk" : "day";
+                        req.query.phase === "night"
+                          ? "night"
+                          : req.query.phase === "dusk"
+                            ? "dusk"
+                            : "day";
                       const hint: SceneHint = {
                         room: doc.room,
                         phase,
@@ -906,7 +1084,8 @@ export default {
                       const at = nowIso();
                       // 场景说明只用于这一次对话；陪伴期间以存档里的绝对时间为准，
                       // 不会因为页面上的旧行为描述把「正在陪你读书」覆盖掉。
-                      const companion = companionFromDoc(doc) || hint?.companion || null;
+                      const companion =
+                        companionFromDoc(doc) || hint?.companion || null;
                       const prompt = buildPrompt(doc, text, hint);
                       const userMsg: ChatMsg = {
                         id: newId("u"),
@@ -928,17 +1107,22 @@ export default {
                         error: null,
                         sessionId: null,
                       };
-                      doc.chats = [...doc.chats, userMsg, replyMsg].slice(-CHAT_LIMIT);
+                      doc.chats = [...doc.chats, userMsg, replyMsg].slice(
+                        -CHAT_LIMIT,
+                      );
                       doc.chatsUpdatedAt = at;
                       doc.savedAt = at;
                       doc.activity = companion
                         ? COMPANION_LABEL[companion.mode]
-                        : hint?.activity ?? doc.activity;
+                        : (hint?.activity ?? doc.activity);
                       if (hint?.needs) doc.needs = hint.needs;
                       await save(doc);
 
                       try {
-                        const { sessionId } = await host.createSession();
+                        // The penguin only talks: its Session may not run tools.
+                        const { sessionId } = await host.createSession({
+                          approvalMode: "deny-all",
+                        });
                         replyMsg.sessionId = sessionId;
                         await save(doc);
                         await host.run(sessionId, [{ text: prompt }]);
@@ -951,13 +1135,19 @@ export default {
                       }
 
                       return {
-                        body: { replyId: replyMsg.id, userId: userMsg.id, reply: replyMsg, promptChars: prompt.length },
+                        body: {
+                          replyId: replyMsg.id,
+                          userId: userMsg.id,
+                          reply: replyMsg,
+                          promptChars: prompt.length,
+                        },
                       };
                     });
                   }
 
                   if (method === "GET" && path === "/chat") {
-                    const id = typeof req.query.id === "string" ? req.query.id : "";
+                    const id =
+                      typeof req.query.id === "string" ? req.query.id : "";
                     if (!id) return fail("缺少消息 id");
                     return await withLock(async () => {
                       const doc = await load();
@@ -979,8 +1169,13 @@ export default {
                   return fail(`没有这个接口：${method} ${req.path}`, 404);
                 } catch (error) {
                   const message = clampText(errorText(error), 200);
-                  host.log(`[penguin-hut] ${method} ${req.path} 失败：${message}`);
-                  return { status: 500, body: { error: `小屋内部错误：${message}` } };
+                  host.log(
+                    `[penguin-hut] ${method} ${req.path} 失败：${message}`,
+                  );
+                  return {
+                    status: 500,
+                    body: { error: `小屋内部错误：${message}` },
+                  };
                 }
               },
             },

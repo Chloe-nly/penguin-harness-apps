@@ -37,8 +37,22 @@
       wave: { col: 2, row: 1, anchor: [0.52, 0.9] },
     },
     /** 各姿势在世界里保持同一体型，只做极小的差别 */
-    scale: { stand: 1, wave: 1, read: 0.97, eat: 0.97, play: 0.97, sleep: 0.96 },
-    aliases: { idle: "stand", look: "stand", walk: "stand", sit: "read", stretch: "wave", rest: "sleep" },
+    scale: {
+      stand: 1,
+      wave: 1,
+      read: 0.97,
+      eat: 0.97,
+      play: 0.97,
+      sleep: 0.96,
+    },
+    aliases: {
+      idle: "stand",
+      look: "stand",
+      walk: "stand",
+      sit: "read",
+      stretch: "wave",
+      rest: "sleep",
+    },
   };
 
   /* ---------------------------- 房间 ---------------------------- *
@@ -52,7 +66,10 @@
     bedroom: {
       label: "卧室兼书房",
       short: "卧室",
-      bg: { open: "assets/bedroom-open.png", closed: "assets/bedroom-closed.png" },
+      bg: {
+        open: "assets/bedroom-open.png",
+        closed: "assets/bedroom-closed.png",
+      },
       lights: [
         { center: [0.512, 0.298], radius: 0.17 }, // 书桌上的黄铜台灯
         { center: [0.907, 0.394], radius: 0.105 }, // 床头灯的暖光
@@ -71,18 +88,53 @@
         rest: { foot: [0.725, 0.605] },
       },
       hotspots: [
-        { id: "shelf", label: "书架", rect: [0.03, 0.1, 0.26, 0.68], shot: "shelf" },
-        { id: "desk", label: "书桌", rect: [0.29, 0.35, 0.26, 0.31], shot: "desk" },
-        { id: "table", label: "翻开桌上的图鉴", rect: [0.545, 0.68, 0.185, 0.19], shot: "snack" },
-        { id: "bed", label: "躺到床上", rect: [0.63, 0.36, 0.26, 0.28], shot: "bed" },
-        { id: "window", label: "窗帘", rect: [0.3, 0.055, 0.25, 0.3], shot: "window", priority: 10 },
-        { id: "lamp", label: "台灯暖光", rect: [0.855, 0.315, 0.115, 0.2], shot: "lamp", priority: 20 },
+        {
+          id: "shelf",
+          label: "书架",
+          rect: [0.03, 0.1, 0.26, 0.68],
+          shot: "shelf",
+        },
+        {
+          id: "desk",
+          label: "书桌",
+          rect: [0.29, 0.35, 0.26, 0.31],
+          shot: "desk",
+        },
+        {
+          id: "table",
+          label: "翻开桌上的图鉴",
+          rect: [0.545, 0.68, 0.185, 0.19],
+          shot: "snack",
+        },
+        {
+          id: "bed",
+          label: "躺到床上",
+          rect: [0.63, 0.36, 0.26, 0.28],
+          shot: "bed",
+        },
+        {
+          id: "window",
+          label: "窗帘",
+          rect: [0.3, 0.055, 0.25, 0.3],
+          shot: "window",
+          priority: 10,
+        },
+        {
+          id: "lamp",
+          label: "台灯暖光",
+          rect: [0.855, 0.315, 0.115, 0.2],
+          shot: "lamp",
+          priority: 20,
+        },
       ],
     },
     living: {
       label: "客厅",
       short: "客厅",
-      bg: { open: "assets/living-open.png", closed: "assets/living-closed.png" },
+      bg: {
+        open: "assets/living-open.png",
+        closed: "assets/living-closed.png",
+      },
       lights: [
         { center: [0.535, 0.332], radius: 0.2 }, // 落地灯
         { center: [0.79, 0.44], radius: 0.1 }, // 电视柜一侧的暖光
@@ -100,13 +152,50 @@
         rest: { foot: [0.375, 0.55] },
       },
       hotspots: [
-        { id: "door", label: "回卧室", rect: [0.02, 0.29, 0.115, 0.42], shot: "door" },
-        { id: "sofa", label: "在沙发上休息", rect: [0.205, 0.35, 0.33, 0.27], shot: "sofa" },
-        { id: "beanbag", label: "坐进软垫读书", rect: [0.285, 0.7, 0.17, 0.13], shot: "beanbag" },
-        { id: "tv", label: "玩一会儿游戏", rect: [0.795, 0.355, 0.145, 0.17], shot: "tv" },
-        { id: "coffee", label: "吃块点心", rect: [0.55, 0.62, 0.25, 0.21], shot: "coffee" },
-        { id: "window", label: "窗帘", rect: [0.555, 0.06, 0.25, 0.38], shot: "window", priority: 10 },
-        { id: "lamp", label: "落地灯暖光", rect: [0.49, 0.26, 0.1, 0.31], shot: "lamp", priority: 20 },
+        {
+          id: "door",
+          label: "回卧室",
+          rect: [0.02, 0.29, 0.115, 0.42],
+          shot: "door",
+        },
+        {
+          id: "sofa",
+          label: "在沙发上休息",
+          rect: [0.205, 0.35, 0.33, 0.27],
+          shot: "sofa",
+        },
+        {
+          id: "beanbag",
+          label: "坐进软垫读书",
+          rect: [0.285, 0.7, 0.17, 0.13],
+          shot: "beanbag",
+        },
+        {
+          id: "tv",
+          label: "玩一会儿游戏",
+          rect: [0.795, 0.355, 0.145, 0.17],
+          shot: "tv",
+        },
+        {
+          id: "coffee",
+          label: "吃块点心",
+          rect: [0.55, 0.62, 0.25, 0.21],
+          shot: "coffee",
+        },
+        {
+          id: "window",
+          label: "窗帘",
+          rect: [0.555, 0.06, 0.25, 0.38],
+          shot: "window",
+          priority: 10,
+        },
+        {
+          id: "lamp",
+          label: "落地灯暖光",
+          rect: [0.49, 0.26, 0.1, 0.31],
+          shot: "lamp",
+          priority: 20,
+        },
       ],
     },
   };
@@ -137,7 +226,10 @@
     const st = {
       room: "bedroom",
       pose: "stand",
-      foot: [ROOMS.bedroom.spots.idle.foot[0], ROOMS.bedroom.spots.idle.foot[1]],
+      foot: [
+        ROOMS.bedroom.spots.idle.foot[0],
+        ROOMS.bedroom.spots.idle.foot[1],
+      ],
       props: { lamp: false, curtain: true, playing: false },
       phase: "dusk",
       /** 上一姿势的淡出 */
@@ -150,7 +242,9 @@
 
     let dirty = true;
     let walkSeq = 0;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     /* ------------------------- 背景与热点 ------------------------- */
 
@@ -179,7 +273,10 @@
     async function loadRoom(name) {
       const room = ROOMS[name] || ROOMS.bedroom;
       st.room = name in ROOMS ? name : "bedroom";
-      const jobs = [loadImage(bgImg.open, room.bg.open), loadImage(bgImg.closed, room.bg.closed)];
+      const jobs = [
+        loadImage(bgImg.open, room.bg.open),
+        loadImage(bgImg.closed, room.bg.closed),
+      ];
       buildHotspots();
       applyDecor();
       st.loaded = true;
@@ -192,7 +289,9 @@
       if (!hotspotLayer) return;
       const room = ROOMS[st.room];
       hotspotLayer.replaceChildren();
-      const list = [...room.hotspots].sort((a, b) => (a.priority || 0) - (b.priority || 0));
+      const list = [...room.hotspots].sort(
+        (a, b) => (a.priority || 0) - (b.priority || 0),
+      );
       for (const h of list) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -227,8 +326,10 @@
       if (screenEl) {
         if (room.screen) {
           screenEl.style.display = "";
-          screenEl.style.left = (room.screen[0] + room.screen[2] / 2) * 100 + "%";
-          screenEl.style.top = (room.screen[1] + room.screen[3] / 2) * 100 + "%";
+          screenEl.style.left =
+            (room.screen[0] + room.screen[2] / 2) * 100 + "%";
+          screenEl.style.top =
+            (room.screen[1] + room.screen[3] / 2) * 100 + "%";
           screenEl.style.width = room.screen[2] * 260 + "%";
         } else {
           screenEl.style.display = "none";
@@ -258,14 +359,28 @@
       const f = ATLAS.frames[pose];
       if (!f || !atlasReady) return false;
       const sleeping = pose === "sleep";
-      const breath = opts.still || reduceMotion
-        ? 1
-        : 1 + Math.sin((ts / 1000) * (sleeping ? 1.0 : 1.5)) * (sleeping ? 0.012 : 0.005);
+      const breath =
+        opts.still || reduceMotion
+          ? 1
+          : 1 +
+            Math.sin((ts / 1000) * (sleeping ? 1.0 : 1.5)) *
+              (sleeping ? 0.012 : 0.005);
       const h = poseHeightFor(pose, height) * breath;
       const x = foot[0] * width - f.anchor[0] * h;
-      const y = foot[1] * height - f.anchor[1] * h + (opts.still ? 0 : hopOffset(ts));
+      const y =
+        foot[1] * height - f.anchor[1] * h + (opts.still ? 0 : hopOffset(ts));
       target.globalAlpha = alpha;
-      target.drawImage(atlas, f.col * ATLAS.cell, f.row * ATLAS.cell, ATLAS.cell, ATLAS.cell, x, y, h, h);
+      target.drawImage(
+        atlas,
+        f.col * ATLAS.cell,
+        f.row * ATLAS.cell,
+        ATLAS.cell,
+        ATLAS.cell,
+        x,
+        y,
+        h,
+        h,
+      );
       target.globalAlpha = 1;
       return true;
     }
@@ -296,7 +411,11 @@
         if (t >= 1) st.fadeFrom = null;
         else drawPose(st.fadeFrom, 1 - t, ts);
       }
-      drawPose(st.pose, st.fadeFrom ? Math.min(1, (ts - st.fadeStart) / 220) : 1, ts);
+      drawPose(
+        st.pose,
+        st.fadeFrom ? Math.min(1, (ts - st.fadeStart) / 220) : 1,
+        ts,
+      );
     }
 
     function loop(ts) {
@@ -421,7 +540,9 @@
       const img = st.props.curtain ? bgImg.open : bgImg.closed;
       const want = st.props.curtain ? room.bg.open : room.bg.closed;
       if (!img || !atlasReady) return false;
-      return img.getAttribute("src") === want && img.complete && img.naturalWidth > 0;
+      return (
+        img.getAttribute("src") === want && img.complete && img.naturalWidth > 0
+      );
     }
 
     /** 暖灯光晕：位置与页面上的 .glow 一致 */
@@ -473,11 +594,18 @@
       target.save();
       target.clearRect(0, 0, w, h);
       target.drawImage(bg, 0, 0, w, h);
-      if (opts.lights !== false && st.props.lamp) drawLights(target, room, w, h);
-      if (opts.lights !== false && st.props.playing) drawScreen(target, room, w, h);
+      if (opts.lights !== false && st.props.lamp)
+        drawLights(target, room, w, h);
+      if (opts.lights !== false && st.props.playing)
+        drawScreen(target, room, w, h);
       const pose = opts.pose || st.pose;
       const foot = opts.foot || st.foot;
-      const drew = drawPoseOn(target, pose, 1, 0, { width: w, height: h, foot, still: true });
+      const drew = drawPoseOn(target, pose, 1, 0, {
+        width: w,
+        height: h,
+        foot,
+        still: true,
+      });
       target.restore();
       if (!drew) return { ok: false, reason: "角色绘制失败" };
       return { ok: true, room: st.room, pose, foot, width: w, height: h };

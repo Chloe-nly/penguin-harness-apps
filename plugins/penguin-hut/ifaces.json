@@ -1,5 +1,5 @@
 {
- "hash": "705e4ca9cf86e09ba419a514b4904b3f2819134b72aeef051df9fee24dd350be",
+ "hash": "b436e4c2e27052b2909cfcef1606533fd24ff7c646dc72a2d944d99058136f51",
  "ifaces": {
   "@penguinharness/penguin-hut#PenguinHutPlugin": {
    "name": "PenguinHutPlugin",
@@ -20,8 +20,8 @@
     "PluginLibraryModule.cards": [
      {
       "id": "penguin-hut.card",
-      "title": "Penguin Hut",
-      "titleZh": "企鹅小屋",
+      "title": "Penguin Hut · Virtual Pet",
+      "titleZh": "企鹅小屋 · 陪伴宠物",
       "descriptionZh": "插画风格的卧室与客厅，住着一只自己过日子的小企鹅：陪伴计时、小纸条、手账、翻牌小游戏、纪念卡与合照，只有聊天才调用模型。",
       "shortDescription": "A little hut where a penguin lives its day.",
       "shortDescriptionZh": "一只小企鹅自己过日子的小屋。",
