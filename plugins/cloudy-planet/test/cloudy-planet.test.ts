@@ -69,7 +69,9 @@ describe("cloudy-planet workbench regressions", () => {
   });
 
   it("isolates remark authorization per record across A (false) -> B (true) -> A follow-up", async () => {
-    const capturedRequests: Array<{ messages: Array<{ role: string; content: string }> }> = [];
+    const capturedRequests: Array<{
+      messages: Array<{ role: string; content: string }>;
+    }> = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_url: string, init?: RequestInit) => {
@@ -88,8 +90,18 @@ describe("cloudy-planet workbench regressions", () => {
         model: "mock-model",
       },
       records: [
-        { id: "rec-A", mood: "tired", remarks: "REMARK_A_PRIVATE", tags: ["工作"] },
-        { id: "rec-B", mood: "happy", remarks: "REMARK_B_PUBLIC", tags: ["社交"] },
+        {
+          id: "rec-A",
+          mood: "tired",
+          remarks: "REMARK_A_PRIVATE",
+          tags: ["工作"],
+        },
+        {
+          id: "rec-B",
+          mood: "happy",
+          remarks: "REMARK_B_PUBLIC",
+          tags: ["社交"],
+        },
       ],
     });
 
@@ -120,14 +132,20 @@ describe("cloudy-planet workbench regressions", () => {
       },
     } as never);
 
-    expect(JSON.stringify(capturedRequests[0])).not.toContain("REMARK_A_PRIVATE");
+    expect(JSON.stringify(capturedRequests[0])).not.toContain(
+      "REMARK_A_PRIVATE",
+    );
     expect(JSON.stringify(capturedRequests[1])).toContain("REMARK_B_PUBLIC");
-    expect(JSON.stringify(capturedRequests[2])).not.toContain("REMARK_A_PRIVATE");
+    expect(JSON.stringify(capturedRequests[2])).not.toContain(
+      "REMARK_A_PRIVATE",
+    );
   });
 
   it("isolates model context when unchecking remarks after model repeats them (custom API & built-in host)", async () => {
     // Custom API
-    const capturedRequests: Array<{ messages: Array<{ role: string; content: string }> }> = [];
+    const capturedRequests: Array<{
+      messages: Array<{ role: string; content: string }>;
+    }> = [];
     let turn = 0;
     vi.stubGlobal(
       "fetch",
@@ -152,7 +170,12 @@ describe("cloudy-planet workbench regressions", () => {
         model: "mock-model",
       },
       records: [
-        { id: "rec-C", mood: "depressed", remarks: "SECRET_REMARK_CTX", tags: ["独处"] },
+        {
+          id: "rec-C",
+          mood: "depressed",
+          remarks: "SECRET_REMARK_CTX",
+          tags: ["独处"],
+        },
       ],
     });
 
@@ -165,29 +188,48 @@ describe("cloudy-planet workbench regressions", () => {
     await custom.handle({
       method: "POST",
       path: "/ai-chat",
-      body: { recordId: "rec-C", message: "取消勾选追问1", includeRemarks: false },
+      body: {
+        recordId: "rec-C",
+        message: "取消勾选追问1",
+        includeRemarks: false,
+      },
     } as never);
 
     const res3 = await custom.handle({
       method: "POST",
       path: "/ai-chat",
-      body: { recordId: "rec-C", message: "取消勾选追问2", includeRemarks: false },
+      body: {
+        recordId: "rec-C",
+        message: "取消勾选追问2",
+        includeRemarks: false,
+      },
     } as never);
 
     expect(JSON.stringify(capturedRequests[0])).toContain("SECRET_REMARK_CTX");
-    expect(JSON.stringify(capturedRequests[1])).not.toContain("SECRET_REMARK_CTX");
+    expect(JSON.stringify(capturedRequests[1])).not.toContain(
+      "SECRET_REMARK_CTX",
+    );
     expect(capturedRequests[1].messages).toHaveLength(2);
-    expect(JSON.stringify(capturedRequests[2])).not.toContain("SECRET_REMARK_CTX");
+    expect(JSON.stringify(capturedRequests[2])).not.toContain(
+      "SECRET_REMARK_CTX",
+    );
     expect(capturedRequests[2].messages).toHaveLength(4);
     const customBody = res3.body as { chatMessages: Array<{ text: string }> };
-    expect(customBody.chatMessages.some((m) => m.text.includes("SECRET_REMARK_CTX"))).toBe(true);
+    expect(
+      customBody.chatMessages.some((m) => m.text.includes("SECRET_REMARK_CTX")),
+    ).toBe(true);
     expect(customBody.chatMessages).toHaveLength(5);
 
     // Built-in host session
     const builtIn = createMockHost({
       customApi: null,
       records: [
-        { id: "rec-H", mood: "tired", remarks: "REPEAT_REMARK_HOST", tags: ["工作"] },
+        {
+          id: "rec-H",
+          mood: "tired",
+          remarks: "REPEAT_REMARK_HOST",
+          tags: ["工作"],
+        },
       ],
     });
 
@@ -209,25 +251,34 @@ describe("cloudy-planet workbench regressions", () => {
       body: { recordId: "rec-H", message: "内置追问2", includeRemarks: false },
     } as never);
 
-    expect(builtIn.createdSessions).toEqual(["mock-session-1", "mock-session-2"]);
+    expect(builtIn.createdSessions).toEqual([
+      "mock-session-1",
+      "mock-session-2",
+    ]);
     expect(builtIn.runCalls[0].sessionId).toBe("mock-session-1");
     expect(builtIn.runCalls[0].prompt).toContain("REPEAT_REMARK_HOST");
     expect(builtIn.runCalls[1].sessionId).toBe("mock-session-2");
     expect(builtIn.runCalls[1].prompt).not.toContain("REPEAT_REMARK_HOST");
     expect(builtIn.runCalls[2].sessionId).toBe("mock-session-2");
     expect(builtIn.runCalls[2].prompt).not.toContain("REPEAT_REMARK_HOST");
-    const builtInBody = builtInRes3.body as { chatMessages: Array<{ text: string }> };
+    const builtInBody = builtInRes3.body as {
+      chatMessages: Array<{ text: string }>;
+    };
     expect(builtInBody.chatMessages).toHaveLength(5);
   });
 
   it("handles legacy records missing aiContextHasRemarks for includeRemarks=false and omitted", async () => {
-    const capturedRequests: Array<{ messages: Array<{ role: string; content: string }> }> = [];
+    const capturedRequests: Array<{
+      messages: Array<{ role: string; content: string }>;
+    }> = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_url: string, init?: RequestInit) => {
         capturedRequests.push(JSON.parse(String(init?.body)));
         return new Response(
-          JSON.stringify({ choices: [{ message: { content: "legacy-clean-reply" } }] }),
+          JSON.stringify({
+            choices: [{ message: { content: "legacy-clean-reply" } }],
+          }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         );
       }),
@@ -246,7 +297,11 @@ describe("cloudy-planet workbench regressions", () => {
           remarks: "LEGACY_REMARK_SECRET",
           aiSessionId: "old-custom-1",
           aiChatMessages: [
-            { sender: "assistant", text: "旧回复：LEGACY_REMARK_SECRET", timestamp: 100 },
+            {
+              sender: "assistant",
+              text: "旧回复：LEGACY_REMARK_SECRET",
+              timestamp: 100,
+            },
           ],
         },
         {
@@ -255,7 +310,11 @@ describe("cloudy-planet workbench regressions", () => {
           remarks: "LEGACY_REMARK_SECRET",
           aiSessionId: "old-custom-2",
           aiChatMessages: [
-            { sender: "assistant", text: "旧回复：LEGACY_REMARK_SECRET", timestamp: 200 },
+            {
+              sender: "assistant",
+              text: "旧回复：LEGACY_REMARK_SECRET",
+              timestamp: 200,
+            },
           ],
         },
       ],
@@ -264,7 +323,11 @@ describe("cloudy-planet workbench regressions", () => {
     const resFalse = await legacyCustom.handle({
       method: "POST",
       path: "/ai-chat",
-      body: { recordId: "leg-1", message: "旧手账追问false", includeRemarks: false },
+      body: {
+        recordId: "leg-1",
+        message: "旧手账追问false",
+        includeRemarks: false,
+      },
     } as never);
     const resOmit = await legacyCustom.handle({
       method: "POST",
@@ -272,16 +335,24 @@ describe("cloudy-planet workbench regressions", () => {
       body: { recordId: "leg-2", message: "旧手账追问缺省" },
     } as never);
 
-    expect(JSON.stringify(capturedRequests[0])).not.toContain("LEGACY_REMARK_SECRET");
-    expect(JSON.stringify(capturedRequests[1])).not.toContain("LEGACY_REMARK_SECRET");
+    expect(JSON.stringify(capturedRequests[0])).not.toContain(
+      "LEGACY_REMARK_SECRET",
+    );
+    expect(JSON.stringify(capturedRequests[1])).not.toContain(
+      "LEGACY_REMARK_SECRET",
+    );
     const rec1 = (resFalse.body as { records: MockRecord[] }).records[0];
     const rec2 = (resOmit.body as { records: MockRecord[] }).records[1];
     expect(rec1.remarks).toBe("LEGACY_REMARK_SECRET");
     expect(rec1.aiContextHasRemarks).toBe(false);
-    expect(rec1.aiChatMessages?.some((m) => m.text.includes("LEGACY_REMARK_SECRET"))).toBe(true);
+    expect(
+      rec1.aiChatMessages?.some((m) => m.text.includes("LEGACY_REMARK_SECRET")),
+    ).toBe(true);
     expect(rec2.remarks).toBe("LEGACY_REMARK_SECRET");
     expect(rec2.aiContextHasRemarks).toBe(false);
-    expect(rec2.aiChatMessages?.some((m) => m.text.includes("LEGACY_REMARK_SECRET"))).toBe(true);
+    expect(
+      rec2.aiChatMessages?.some((m) => m.text.includes("LEGACY_REMARK_SECRET")),
+    ).toBe(true);
 
     // Built-in host legacy compatibility
     const legacyHost = createMockHost({
@@ -293,7 +364,11 @@ describe("cloudy-planet workbench regressions", () => {
           remarks: "LEGACY_HOST_SECRET",
           aiSessionId: "old-host-sess-1",
           aiChatMessages: [
-            { sender: "assistant", text: "旧宿主回复：LEGACY_HOST_SECRET", timestamp: 100 },
+            {
+              sender: "assistant",
+              text: "旧宿主回复：LEGACY_HOST_SECRET",
+              timestamp: 100,
+            },
           ],
         },
         {
@@ -302,7 +377,11 @@ describe("cloudy-planet workbench regressions", () => {
           remarks: "LEGACY_HOST_SECRET",
           aiSessionId: "old-host-sess-2",
           aiChatMessages: [
-            { sender: "assistant", text: "旧宿主回复：LEGACY_HOST_SECRET", timestamp: 200 },
+            {
+              sender: "assistant",
+              text: "旧宿主回复：LEGACY_HOST_SECRET",
+              timestamp: 200,
+            },
           ],
         },
       ],
@@ -319,12 +398,21 @@ describe("cloudy-planet workbench regressions", () => {
       body: { recordId: "leg-h2", message: "宿主缺省" },
     } as never);
 
-    expect(legacyHost.createdSessions).toEqual(["mock-session-1", "mock-session-2"]);
-    expect(legacyHost.runCalls.some((c) => c.sessionId.startsWith("old-host-sess"))).toBe(false);
-    expect(legacyHost.runCalls.some((c) => c.prompt.includes("LEGACY_HOST_SECRET"))).toBe(false);
+    expect(legacyHost.createdSessions).toEqual([
+      "mock-session-1",
+      "mock-session-2",
+    ]);
+    expect(
+      legacyHost.runCalls.some((c) => c.sessionId.startsWith("old-host-sess")),
+    ).toBe(false);
+    expect(
+      legacyHost.runCalls.some((c) => c.prompt.includes("LEGACY_HOST_SECRET")),
+    ).toBe(false);
     const hRec2 = (hostRes2.body as { records: MockRecord[] }).records[1];
     expect(hRec2.remarks).toBe("LEGACY_HOST_SECRET");
-    expect(hRec2.aiChatMessages?.some((m) => m.text.includes("LEGACY_HOST_SECRET"))).toBe(true);
+    expect(
+      hRec2.aiChatMessages?.some((m) => m.text.includes("LEGACY_HOST_SECRET")),
+    ).toBe(true);
   });
 
   it("imports demo data idempotently across repeated calls while preserving user records", async () => {
@@ -341,15 +429,18 @@ describe("cloudy-planet workbench regressions", () => {
       ],
     });
 
-    const d1 = (await handle({ method: "POST", path: "/demo" } as never)).body as {
+    const d1 = (await handle({ method: "POST", path: "/demo" } as never))
+      .body as {
       records: MockRecord[];
       addedCount: number;
     };
-    const d2 = (await handle({ method: "POST", path: "/demo" } as never)).body as {
+    const d2 = (await handle({ method: "POST", path: "/demo" } as never))
+      .body as {
       records: MockRecord[];
       addedCount: number;
     };
-    const d3 = (await handle({ method: "POST", path: "/demo" } as never)).body as {
+    const d3 = (await handle({ method: "POST", path: "/demo" } as never))
+      .body as {
       records: MockRecord[];
       addedCount: number;
     };
