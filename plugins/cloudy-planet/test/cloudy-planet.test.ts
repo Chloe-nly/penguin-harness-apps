@@ -53,6 +53,7 @@ function createMockHost(initialState: MockState) {
 
   const wb = workbenchPkg.modules.Workbench.create({
     use: { host } as never,
+    effect: () => {},
   });
 
   return {
