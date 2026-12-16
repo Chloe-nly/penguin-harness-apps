@@ -1,6 +1,6 @@
 {
   "name": "@penguinharness/cloudy-planet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Cloudy Planet is an illustrated companion workbench for chats and mood journaling.",
   "keywords": [

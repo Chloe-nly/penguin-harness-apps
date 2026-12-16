@@ -8,7 +8,7 @@
       "show": true,
       "title": "云上星球",
       "titleZh": "云上星球",
-      "icon": "ui/icon.svg"
+      "icon": "ui/app-icon.svg"
     },
     "modules": [
       {
