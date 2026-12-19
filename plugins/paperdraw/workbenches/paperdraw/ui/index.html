@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PaperDraw</title>
+    <link rel="icon" href="color-icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <button
+        id="past"
+        data-icon="sidebar"
+        aria-expanded="false"
+        aria-controls="drawer"
+      ></button>
+      <strong>PaperDraw</strong>
+      <span id="mobileActivity" aria-live="polite"></span>
+      <button id="quickNew" data-icon="plus"></button>
+    </header>
+    <nav id="sidebar" aria-labelledby="chatsTitle">
+      <div class="brand">
+        <img src="color-icon.svg" width="32" height="32" alt="" />
+        <strong>PaperDraw</strong>
+        <button id="closeDrawer" class="close" data-icon="close"></button>
+      </div>
+      <button id="new" data-icon="plus" data-i="new"></button>
+      <div class="row">
+        <h2 id="chatsTitle" data-i="past"></h2>
+        <span id="activity" aria-live="polite"></span>
+      </div>
+      <div id="sessions"></div>
+      <p id="emptyList" data-i="emptyList"></p>
+      <footer>
+        <p data-i="retention"></p>
+        <a
+          id="credit"
+          data-i="credit"
+          href="https://github.com/xzx34/PaperDraw"
+          rel="noopener noreferrer"
+          target="_blank"
+        ></a>
+      </footer>
+    </nav>
+    <dialog id="drawer" aria-labelledby="chatsTitle"></dialog>
+    <main>
+      <section id="chat">
+        <div id="intro">
+          <h1 data-i="hello"></h1>
+          <p data-i="subtitle"></p>
+        </div>
+        <div
+          id="thread"
+          hidden
+          tabindex="0"
+          role="log"
+          aria-live="polite"
+        ></div>
+        <div id="compose">
+          <div id="suggestions" hidden></div>
+          <form id="composer">
+            <div id="attachments" hidden></div>
+            <textarea id="message" rows="1" maxlength="4000"></textarea>
+            <div class="row">
+              <input type="file" id="file" multiple hidden />
+              <button
+                type="button"
+                id="attach"
+                data-icon="clip"
+                data-i="attach"
+              ></button>
+              <span id="target" hidden></span>
+              <button
+                type="submit"
+                id="send"
+                class="primary"
+                data-icon="up"
+              ></button>
+            </div>
+          </form>
+          <div id="notice" role="status"></div>
+        </div>
+        <div id="examples">
+          <h2 data-i="examples"></h2>
+          <div id="starters"></div>
+        </div>
+      </section>
+      <aside id="desk" hidden>
+        <div class="row">
+          <h2 id="title"></h2>
+          <div class="tools">
+            <button id="compare" data-icon="compare" data-i="compare"></button>
+            <button id="enlarge" data-icon="expand"></button>
+            <button
+              id="export"
+              class="primary"
+              data-icon="download"
+              data-i="export"
+            ></button>
+          </div>
+        </div>
+        <div id="stage"><img id="preview" /></div>
+        <p id="warnings" hidden></p>
+        <div id="versions"></div>
+      </aside>
+    </main>
+    <dialog id="gallery">
+      <div class="row">
+        <h2 id="galleryTitle"></h2>
+        <button class="close" data-icon="close"></button>
+      </div>
+      <div id="grid"></div>
+    </dialog>
+    <dialog id="save">
+      <div class="row">
+        <h2 data-i="export"></h2>
+        <button class="close" data-icon="close"></button>
+      </div>
+      <div id="formats">
+        <button data-format="svg">
+          <strong>SVG</strong><span data-i="vector"></span>
+        </button>
+        <button data-format="png">
+          <strong>PNG</strong><span id="pngSize"></span>
+        </button>
+      </div>
+      <p id="saveError" role="alert"></p>
+    </dialog>
+  </body>
+</html>

@@ -2,6 +2,12 @@
 
 Release tags group the plugin versions listed in each section. A GitHub prerelease uses `vYYYY.MM.DD-rc.N`, a stable release `vYYYY.MM.DD`. Both attach the installable tarballs and their SHA-512 catalog. A plugin released on its own uses `<slug>-v<version>`, takes its `### @penguinharness/<slug> <version>` section as notes and attaches only its own tarball.
 
+## Unreleased
+
+### @penguinharness/paperdraw 0.1.0
+
+PaperDraw adds a conversational figure assistant and a Skill adapted from [Zixiang Xu’s PaperDraw](https://github.com/xzx34/PaperDraw). Share a manuscript excerpt, data or an SVG, ask for a draft and tell the assistant what to change. The workbench includes the Skill instructions in each turn, streams the explanation and shows drawing progress. Revisit earlier drafts and export the selected figure as SVG or PNG.
+
 ## [2026.12.16]
 
 Apps now share their artwork across the App Center, sidebar and plugin market. The market can show colour icons before installation. Older versions of PenguinHarness keep the monochrome marks.

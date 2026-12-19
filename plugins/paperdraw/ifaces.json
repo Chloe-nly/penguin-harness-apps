@@ -1,0 +1,65 @@
+{
+ "hash": "da997aaf0050cf040c7eb30be8952d8665f35a4a2b34ec7c4e64a1b25f7e5c99",
+ "ifaces": {
+  "@penguinharness/paperdraw#PaperDrawPlugin": {
+   "name": "PaperDrawPlugin",
+   "methods": {},
+   "slots": {}
+  }
+ },
+ "types": {},
+ "modules": {
+  "PaperDrawPlugin": {
+   "name": "PaperDrawPlugin",
+   "kind": "component",
+   "requires": {},
+   "provides": {
+    "PaperDrawPlugin": "@penguinharness/paperdraw#PaperDrawPlugin"
+   },
+   "contributes": {
+    "PluginLibraryModule.cards": [
+     {
+      "id": "paperdraw.card",
+      "title": "PaperDraw",
+      "titleZh": "PaperDraw 论文绘图",
+      "descriptionZh": "把论文片段、数据或 SVG 交给 AI 绘图助手。说说你想突出什么，选稿后接着对话，让助手润色并对照原文校审。改编自 Zixiang Xu（@xzx34）的 PaperDraw。",
+      "shortDescription": "Ask an AI assistant to draw, revise and check figures for your paper.",
+      "shortDescriptionZh": "和 AI 助手讨论论文，画出插图，再按你的反馈润色和校审。",
+      "category": "office-productivity",
+      "preinstall": false,
+      "icon": "mark.svg",
+      "colorIcon": "color-icon.svg",
+      "quickStart": {
+       "prompt": "Use PaperDraw to read my methods section and draw an overview. Show where the main contribution fits, keep the paper’s notation and suggest a caption.",
+       "promptZh": "用 PaperDraw 读一下我的方法章节，画张总览图，突出主要创新点。沿用文中的符号，再拟一份图注。",
+       "skills": [
+        "paperdraw"
+       ]
+      }
+     }
+    ],
+    "PluginLibraryModule.skills": [
+     {
+      "id": "paperdraw.skill.paperdraw",
+      "name": "paperdraw",
+      "path": "skills/paperdraw"
+     }
+    ],
+    "PluginLibraryModule.workbenches": [
+     {
+      "id": "paperdraw.workbench.paperdraw",
+      "name": "paperdraw",
+      "path": "workbenches/paperdraw"
+     }
+    ]
+   },
+   "children": []
+  }
+ },
+ "plugin": {
+  "modules": [
+   "PaperDrawPlugin"
+  ],
+  "replaces": []
+ }
+}
