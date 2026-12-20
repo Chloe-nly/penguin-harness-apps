@@ -27,6 +27,7 @@
       "shortDescriptionZh": "课程资料解析、复习地图、刷题与复测。",
       "category": "utilities",
       "icon": "icon.svg",
+      "colorIcon": "color-icon.svg",
       "preinstall": false,
       "quickStart": {
        "prompt": "Create a course in Recall Lab called Operating Systems, with the final exam in three weeks. Then tell me which tab to open to upload my lecture slides.",

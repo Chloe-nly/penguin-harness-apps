@@ -12,7 +12,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import workbench, { parsePageRange } from "../workbenches/recall-lab/index";
 
 interface Reply {
@@ -25,9 +25,10 @@ interface Reply {
 let dataDir: string;
 
 /** The handler over a fake host: only the data folder is real. */
-function open() {
+function open(model?: ReturnType<typeof mockModel>) {
   const host = {
     dataPaths: () => ({ dataDir, cacheDir: dataDir, stateDir: dataDir }),
+    ...model,
   };
   const made = workbench.modules.Workbench.create({
     use: { host },
@@ -37,6 +38,39 @@ function open() {
   };
   return (method: string, at: string, body?: unknown) =>
     made.api.main.handle({ method, path: at, query: {}, body });
+}
+
+function mockModel(answer: Record<string, unknown>) {
+  return {
+    createSession: vi.fn(async () => ({
+      sessionId: "study-session",
+      approvalMode: "deny-all",
+    })),
+    run: vi.fn(async (_sessionId: string, _messages: { text: string }[]) => {}),
+    sessionStatus: () => "idle",
+    sessionResult: async () => ({
+      status: "completed",
+      text: JSON.stringify(answer),
+    }),
+  };
+}
+
+const fileName = "Unit 1's Notes.txt";
+const notes =
+  "在植物学中，叶绿体利用光能合成有机物，光合作用的原料是水和二氧化碳。";
+
+async function courseWithNotes(call: ReturnType<typeof open>) {
+  const {
+    body: { course },
+  } = await call("POST", "courses", { name: "植物学" });
+  const {
+    body: { material },
+  } = await call("POST", "materials/upload", {
+    courseId: course.id,
+    fileName,
+    fileText: notes,
+  });
+  return { courseId: course.id as string, fileId: material.fileId as string };
 }
 
 beforeEach(async () => {
@@ -99,6 +133,139 @@ describe("a practice page range", () => {
     expect(parsePageRange("1-3, 5", 6)).toEqual([1, 2, 3, 5]);
     expect(parsePageRange("4~9", 6)).toEqual([4, 5, 6]);
     expect(parsePageRange("2，2；3", 5)).toEqual([2, 3]);
+  });
+});
+
+describe("an uploaded material", () => {
+  it("parses an ordinary filename and deletes only the selected material", async () => {
+    const call = open();
+    const { courseId, fileId } = await courseWithNotes(call);
+    const directory = path.join(dataDir, "materials", courseId);
+    const otherName = "Other notes.txt";
+    await call("POST", "materials/upload", {
+      courseId,
+      fileName: otherName,
+      fileText: "其他资料。",
+    });
+    const dashboard = await call("GET", "data");
+    expect(dashboard.body.activeCourse.materials[0].units[0].text).toBe(notes);
+    expect(
+      (await readFile(path.join(directory, fileName))).toString("utf8"),
+    ).toBe(notes);
+
+    const deleted = await call("POST", "materials/delete", {
+      courseId,
+      fileId,
+    });
+    expect(deleted.body.deletedFileName).toBe(fileName);
+    await expect(
+      readFile(path.join(directory, fileName)),
+    ).rejects.toMatchObject({ code: "ENOENT" });
+    expect(
+      (await readFile(path.join(directory, otherName))).toString("utf8"),
+    ).toBe("其他资料。");
+  });
+});
+
+describe("study responses", () => {
+  it("stops before a model request if the host cannot confirm tools are disabled", async () => {
+    const model = mockModel({ content: "示例回复" });
+    model.createSession.mockResolvedValueOnce({
+      sessionId: "study-session",
+      approvalMode: "unsupported",
+    });
+    const call = open(model);
+    const { courseId } = await courseWithNotes(call);
+    const reply = await call("POST", "tutor/chat", {
+      courseId,
+      message: "什么是光合作用？",
+    });
+
+    expect(reply.status).toBe(502);
+    expect(model.run).not.toHaveBeenCalled();
+  });
+
+  it("builds a model-backed map with a citation to the actual page", async () => {
+    const model = mockModel({
+      chapters: [
+        {
+          title: "植物的营养",
+          points: [{ name: "光合作用", source: 1, importance: "high" }],
+        },
+      ],
+    });
+    const call = open(model);
+    const { courseId, fileId } = await courseWithNotes(call);
+    const reply = await call("POST", "analyze-course", { courseId });
+
+    expect(model.createSession).toHaveBeenCalledWith({
+      approvalMode: "deny-all",
+    });
+    expect(model.run.mock.calls[0][1][0].text).toContain(notes);
+    expect(reply.body.analysis.chapters[0].points[0]).toMatchObject({
+      name: "光合作用",
+      sourceRefs: [{ fileId, fileName, snippet: notes }],
+    });
+  });
+
+  it("uses the selected page in the tutor and only cites supplied material", async () => {
+    const model = mockModel({
+      content: "叶绿体负责利用光能。",
+      sources: [1, 999],
+    });
+    const call = open(model);
+    const { courseId, fileId } = await courseWithNotes(call);
+    await call("POST", "materials/upload", {
+      courseId,
+      fileName: "Other notes.txt",
+      fileText: "其他课程内容。",
+    });
+    const reply = await call("POST", "tutor/chat", {
+      courseId,
+      message: "哪个结构利用光能？",
+      referenceContext: { fileId },
+    });
+
+    expect(model.run.mock.calls[0][1][0].text).toContain(notes);
+    expect(model.run.mock.calls[0][1][0].text).not.toContain("其他课程内容");
+    expect(reply.body.assistantMessage).toMatchObject({
+      content: "叶绿体负责利用光能。",
+      sourceRefs: [{ fileName, snippet: notes }],
+    });
+    expect(reply.body.assistantMessage.sourceRefs).toHaveLength(1);
+  });
+
+  it("generates a question from the chosen material using the default model", async () => {
+    const model = mockModel({
+      questions: [
+        {
+          type: "choice",
+          prompt: "哪种细胞结构负责利用光能？",
+          options: ["细胞核", "叶绿体", "核糖体", "液泡"],
+          correctOption: "B",
+          referenceAnswer: "叶绿体",
+          explanation: notes,
+          knowledgePoint: "光合作用",
+          source: 1,
+        },
+      ],
+    });
+    const call = open(model);
+    const { courseId, fileId } = await courseWithNotes(call);
+    const reply = await call("POST", "practice/start", {
+      courseId,
+      materialIds: [fileId],
+      questionCount: 1,
+      practiceType: "generated",
+    });
+
+    expect(model.run.mock.calls[0][1][0].text).toContain(notes);
+    expect(reply.body.round.questions[0]).toMatchObject({
+      prompt: "哪种细胞结构负责利用光能？",
+      correctOption: "B",
+      materialFileId: fileId,
+      isAiGenerated: true,
+    });
   });
 });
 

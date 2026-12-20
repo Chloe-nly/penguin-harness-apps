@@ -26,13 +26,13 @@ The interface is in Chinese. The course content is whatever you import.
 
 - `python3` on the path. It reads PPTX and DOCX with the standard library and needs no package for text. PDF text goes through the bundled `parse_pdf.swift`, which needs macOS `swift`; elsewhere a PDF import reports that it could not be read and keeps the file.
 - Optional: slide images. With LibreOffice (`soffice`) and a Python that has `pypdfium2`, each slide is also rendered as an image and shown above its text. Name them with `RECALL_LAB_SOFFICE` and `RECALL_LAB_PYTHON`, or leave the defaults to find `soffice` on the path and use the same Python. `RECALL_LAB_FONTCONFIG` points LibreOffice at a font configuration. Without them the slides still import, with their text only.
-- The map, the tutor and practice generation open Sessions of this Agent on the Project's default model, with tools denied: the model reads the prompt and answers it, nothing else. They need a model that can follow a JSON answer format.
+- The review map, tutor, generated practice and retests use the Project's default model in Agent sessions with tools disabled. They need a model that can return structured JSON.
 
 ## Your data
 
 - Everything stays in the workbench's own folder on the server: `recall-lab.json` holds the courses, practice rounds and retests, `materials/` holds the files you uploaded, and `rendered_slides/` holds the slide images made from them. Removing the workbench removes all three.
 - The page loads no remote script, style or font, and sends nothing to another host. Its only requests go to this app's own server: the page, its API, and the slide images it renders.
-- Uploaded files are parsed on the machine that runs the Agent. The text of the pages a request covers, and only that text, goes into the Session that generates the map, the answer or the practice.
+- Uploaded files are parsed on the machine that runs the Agent. AI requests send excerpts from relevant pages and the context for the task, such as a tutor question or a previous answer, to the Project's configured model.
 
 ## Make it yours
 

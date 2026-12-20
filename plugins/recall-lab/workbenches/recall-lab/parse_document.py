@@ -9,6 +9,7 @@ import json
 import zipfile
 import shutil
 import subprocess
+import tempfile
 import xml.etree.ElementTree as ET
 
 NS_P = {'p': 'http://schemas.openxmlformats.org/presentationml/2006/main',
@@ -38,6 +39,16 @@ def parse_pdf(file_path):
     except Exception as e:
         return {"status": "failed", "fileType": "pdf", "pageCount": 0, "unreadableCount": 0, "units": [], "error": str(e)}
 
+def render_pdf(pdf_path, output_dir):
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(pdf_path)
+    for i in range(len(pdf)):
+        page = pdf.get_page(i)
+        image = page.render(scale=1.5).to_pil()
+        image.save(os.path.join(output_dir, f"slide_{i + 1}.png"))
+
+
 def parse_pptx(file_path, slides_out_dir=None):
     try:
         # 1. 尝试使用 soffice + pypdfium2 进行幻灯片高清实景渲染
@@ -59,35 +70,18 @@ def parse_pptx(file_path, slides_out_dir=None):
                 if fonts_conf and os.path.exists(fonts_conf):
                     env["FONTCONFIG_FILE"] = fonts_conf
 
-                temp_pdf_dir = os.path.join(slides_out_dir, "_temp_pdf")
-                os.makedirs(temp_pdf_dir, exist_ok=True)
-                
-                subprocess.run(
-                    [soffice_bin, "--headless", "--convert-to", "pdf", file_path, "--outdir", temp_pdf_dir],
-                    env=env,
-                    capture_output=True,
-                    text=True,
-                    timeout=180
-                )
-                base_name = os.path.splitext(os.path.basename(file_path))[0]
-                cand_pdf = os.path.join(temp_pdf_dir, base_name + ".pdf")
-                if os.path.exists(cand_pdf):
-                    render_script = f"""
-import pypdfium2 as pdfium
-import os
-pdf = pdfium.PdfDocument('{cand_pdf}')
-for i in range(len(pdf)):
-    page = pdf.get_page(i)
-    img = page.render(scale=1.5).to_pil()
-    img_name = f'slide_{{i+1}}.png'
-    img.save(os.path.join('{slides_out_dir}', img_name))
-"""
-                    subprocess.run([py_bin, "-c", render_script], capture_output=True, text=True, timeout=180)
-                    try:
-                        import shutil
-                        shutil.rmtree(temp_pdf_dir)
-                    except Exception:
-                        pass
+                with tempfile.TemporaryDirectory(dir=slides_out_dir) as temp_pdf_dir:
+                    subprocess.run(
+                        [soffice_bin, "--headless", "--convert-to", "pdf", file_path, "--outdir", temp_pdf_dir],
+                        env=env, capture_output=True, text=True, timeout=180, check=True,
+                    )
+                    base_name = os.path.splitext(os.path.basename(file_path))[0]
+                    cand_pdf = os.path.join(temp_pdf_dir, base_name + ".pdf")
+                    if os.path.isfile(cand_pdf):
+                        subprocess.run(
+                            [py_bin, os.path.abspath(__file__), "--render-pdf", cand_pdf, slides_out_dir],
+                            capture_output=True, text=True, timeout=180, check=True,
+                        )
 
                 for fname in os.listdir(slides_out_dir):
                     if fname.startswith("slide_") and fname.endswith(".png"):
@@ -128,7 +122,7 @@ for i in range(len(pdf)):
                 for rid in slide_order:
                     if rid in r_map and r_map[rid] in z.namelist():
                         slide_files.append(r_map[rid])
-            
+
             if not slide_files:
                 slide_files = [n for n in z.namelist() if n.startswith('ppt/slides/slide') and n.endswith('.xml')]
                 slide_files.sort(key=lambda s: int(''.join(filter(str.isdigit, s)) or 0))
@@ -316,4 +310,7 @@ def main():
     print(json.dumps(res, ensure_ascii=False))
 
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) == 4 and sys.argv[1] == "--render-pdf":
+        render_pdf(sys.argv[2], sys.argv[3])
+    else:
+        main()

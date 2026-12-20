@@ -34,10 +34,10 @@ for i in 0..<pageCount {
         unreadableCount += 1
         continue
     }
-    
+
     var text = (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     var isOcr = false
-    
+
     // If text stream is empty, attempt Vision OCR on page image
     if text.isEmpty {
         let pageRect = page.bounds(for: .mediaBox)
@@ -50,16 +50,16 @@ for i in 0..<pageCount {
             }
         }
     }
-    
+
     let isUnreadable = text.isEmpty
     if isUnreadable {
         unreadableCount += 1
     }
-    
+
     // Extract first line as title
     let lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     let title = lines.first ?? "第 \(pageNum) 页"
-    
+
     units.append([
         "unitId": pageNum,
         "label": "第 \(pageNum) 页",
@@ -76,7 +76,7 @@ func performOCR(cgImage: CGImage) -> String {
     request.recognitionLevel = .accurate
     request.usesLanguageCorrection = true
     request.recognitionLanguages = ["zh-Hans", "en-US"]
-    
+
     do {
         try requestHandler.perform([request])
         guard let observations = request.results else { return "" }

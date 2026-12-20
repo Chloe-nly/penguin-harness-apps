@@ -21,6 +21,7 @@
   },
   "files": [
     "icon.svg",
+    "color-icon.svg",
     "workbenches",
     "ifaces.json",
     "LICENSE",

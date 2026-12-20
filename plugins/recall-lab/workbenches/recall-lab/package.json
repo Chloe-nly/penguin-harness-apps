@@ -8,7 +8,8 @@
       "show": true,
       "title": "Recall Lab",
       "titleZh": "Recall Lab",
-      "icon": "ui/icon.svg"
+      "icon": "ui/icon.svg",
+      "colorIcon": "ui/color-icon.svg"
     },
     "modules": [
       {
