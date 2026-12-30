@@ -510,6 +510,7 @@
     closeExitQuizModal();
     clearInterval(state.quizTimerInterval);
     el.activeQuizContainer.hidden = true;
+    if (el.practiceScopePanel) el.practiceScopePanel.hidden = false;
     el.practiceSubModes
       .querySelectorAll(".modes-grid")
       .forEach((m) => (m.hidden = false));
@@ -562,6 +563,33 @@
             body: { courseId: targetActiveId },
           }).catch(() => {});
         }
+      }
+      const changedCourse = state.activeCourseId !== targetActiveId;
+      const materials = state.courses[targetActiveId]?.materials || [];
+      const selected = changedCourse
+        ? []
+        : state.practiceSelectedMaterialIds.filter((id) =>
+            materials.some((m) => m.fileId === id),
+          );
+      if (
+        changedCourse ||
+        selected.length !== state.practiceSelectedMaterialIds.length
+      ) {
+        clearTimeout(rangePreviewTimer);
+        scopeRevision++;
+        state.practiceSelectedMaterialIds = selected;
+        if (!selected.length) state.practicePageRange = "";
+        executeExitQuiz();
+        el.practiceSummaryCard.hidden = true;
+        state.quizSelectedOption = null;
+        state.quizShortText = "";
+      }
+      if (
+        changedCourse ||
+        !materials.some((m) => m.fileId === state.activePreviewMat?.fileId)
+      ) {
+        state.activePreviewMat = null;
+        state.activePreviewUnitId = 1;
       }
       state.activeCourseId = targetActiveId;
       state.currentRound = data.currentRound || null;
@@ -1661,13 +1689,6 @@
     if (!course || !el.practiceMaterialsCheckboxList) return;
 
     const materials = course.materials || [];
-    if (
-      state.practiceSelectedMaterialIds.length === 0 &&
-      materials.length > 0
-    ) {
-      const cw = materials.find((m) => m.tag === "courseware") || materials[0];
-      state.practiceSelectedMaterialIds = [cw.fileId];
-    }
 
     el.practiceMaterialsCheckboxList.innerHTML = "";
     materials.forEach((mat) => {
@@ -1754,8 +1775,27 @@
   }
 
   let rangePreviewTimer = null;
-  async function updatePracticeRangePreview() {
+  let scopeRevision = 0;
+
+  function showScopeWarning(message) {
+    el.practiceRangeAlert.className = "scope-alert-info is-warning";
+    el.practiceRangeAlertIcon.textContent = "⚠️";
+    el.practiceRangeAlertText.textContent = message;
+    if (el.btnLaunchPractice) el.btnLaunchPractice.disabled = true;
+  }
+
+  function updatePracticeRangePreview() {
     clearTimeout(rangePreviewTimer);
+    const revision = ++scopeRevision;
+    if (el.btnLaunchPractice) el.btnLaunchPractice.disabled = true;
+    if (!state.practiceSelectedMaterialIds.length) {
+      showScopeWarning("请选择至少一份资料，再开始练习。");
+      if (el.practiceConfigBadgeSummary)
+        el.practiceConfigBadgeSummary.textContent = "未选择资料";
+      if (el.launchSummaryDetail)
+        el.launchSummaryDetail.textContent = "未选择资料";
+      return;
+    }
     rangePreviewTimer = setTimeout(async () => {
       const course = state.courses[state.activeCourseId];
       if (!course) return;
@@ -1773,15 +1813,19 @@
           },
         });
 
-        if (!el.practiceRangeAlert) return;
+        if (revision !== scopeRevision || !el.practiceRangeAlert) return;
 
         if (preview.eligiblePages === 0) {
-          el.practiceRangeAlert.className = "scope-alert-info is-warning";
-          el.practiceRangeAlertIcon.textContent = "⚠️";
-          el.practiceRangeAlertText.textContent =
-            preview.warningMessage ||
-            "所选范围仅含封面或目录过渡页，无实质考点，无法组卷。建议将范围设为第 4 页及以后。";
-          if (el.btnLaunchPractice) el.btnLaunchPractice.disabled = true;
+          showScopeWarning(
+            preview.warningMessage || "所选范围没有可用内容，请重新选择。",
+          );
+        } else if (
+          state.practiceType === "original" &&
+          !preview.availableOriginalCount
+        ) {
+          showScopeWarning(
+            "所选范围没有可判分的原题，请重新选择资料或切换出题方式。",
+          );
         } else {
           el.practiceRangeAlert.className = "scope-alert-info is-valid";
           el.practiceRangeAlertIcon.textContent = "✅";
@@ -1797,10 +1841,7 @@
           if (el.btnLaunchPractice) el.btnLaunchPractice.disabled = false;
         }
 
-        const matCount =
-          materialIds.length > 0
-            ? materialIds.length
-            : (course.materials || []).length;
+        const matCount = materialIds.length;
         const typeMap = {
           original: "练资料原题",
           generated: "根据资料组题",
@@ -1818,7 +1859,8 @@
         if (el.launchSummaryDetail)
           el.launchSummaryDetail.textContent = sumText;
       } catch (err) {
-        console.warn("Preview range error:", err);
+        if (revision === scopeRevision)
+          showScopeWarning(err.message || "预览失败，请重新选择资料。");
       }
     }, 200);
   }
@@ -1827,10 +1869,13 @@
     const course = state.courses[state.activeCourseId];
     if (!course) return;
 
-    let materialIds = state.practiceSelectedMaterialIds;
-    if (materialIds.length === 0 && course.materials.length > 0) {
-      materialIds = [course.materials[0].fileId];
+    const materialIds = state.practiceSelectedMaterialIds;
+    if (!materialIds.length) {
+      state.practiceSubtab = "modes";
+      setTab("practice");
+      return;
     }
+    const revision = scopeRevision;
 
     try {
       if (el.btnLaunchPractice) {
@@ -1852,6 +1897,7 @@
         },
       });
 
+      if (revision !== scopeRevision) return;
       state.currentRound = res.round;
       state.currentQuizQIndex = 0;
       state.quizSelectedOption = null;
@@ -1892,7 +1938,7 @@
       );
     } finally {
       if (el.btnLaunchPractice) {
-        el.btnLaunchPractice.disabled = false;
+        if (revision === scopeRevision) el.btnLaunchPractice.disabled = false;
         el.btnLaunchPractice.querySelector(".btn-text").textContent =
           "🚀 开始出题练习";
       }
@@ -2535,14 +2581,11 @@
       if (!isCreate && state.activeCourseId) {
         payload.id = state.activeCourseId;
       }
-      const res = await api("courses", {
+      await api("courses", {
         method: "POST",
         body: payload,
       });
       el.modalCourseSettings.hidden = true;
-      if (isCreate && res.course?.id) {
-        state.activeCourseId = res.course.id;
-      }
       await loadData();
     });
 

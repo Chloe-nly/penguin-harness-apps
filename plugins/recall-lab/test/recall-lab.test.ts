@@ -252,6 +252,11 @@ describe("study responses", () => {
     });
     const call = open(model);
     const { courseId, fileId } = await courseWithNotes(call);
+    await call("POST", "materials/upload", {
+      courseId,
+      fileName: "other.txt",
+      fileText: "未勾选的资料中记录了其他植物的生长条件和实验过程。",
+    });
     const reply = await call("POST", "practice/start", {
       courseId,
       materialIds: [fileId],
@@ -260,12 +265,187 @@ describe("study responses", () => {
     });
 
     expect(model.run.mock.calls[0][1][0].text).toContain(notes);
+    expect(model.run.mock.calls[0][1][0].text).not.toContain("未勾选的资料");
     expect(reply.body.round.questions[0]).toMatchObject({
       prompt: "哪种细胞结构负责利用光能？",
       correctOption: "B",
       materialFileId: fileId,
       isAiGenerated: true,
     });
+  });
+});
+
+describe("practice scope", () => {
+  it("rejects stale, mixed and empty selections before preview or generation", async () => {
+    const model = mockModel({});
+    const call = open(model);
+    const a = await courseWithNotes(call);
+    const { courseId, fileId } = await courseWithNotes(call);
+    await call("POST", "materials/upload", {
+      courseId,
+      fileName: "other.txt",
+      fileText: notes,
+    });
+    for (const materialIds of [[a.fileId], [fileId, a.fileId], [], fileId]) {
+      for (const route of ["practice/preview-range", "practice/start"]) {
+        const reply = await call("POST", route, { courseId, materialIds });
+        expect(reply.status).toBe(400);
+        expect(reply.body.error).toContain("重新选择");
+      }
+    }
+    expect(model.createSession).not.toHaveBeenCalled();
+  });
+
+  it("does not borrow an original question outside the selected material or resume a deleted selection", async () => {
+    const model = mockModel({});
+    const call = open(model);
+    const { courseId, fileId } = await courseWithNotes(call);
+    const {
+      body: { material },
+    } = await call("POST", "materials/upload", {
+      courseId,
+      fileName: "quiz.txt",
+      fileText: choiceText,
+      tag: "exercises",
+    });
+    const config = { courseId, practiceType: "original", questionCount: 1 };
+    const preview = await call("POST", "practice/preview-range", {
+      ...config,
+      materialIds: [fileId],
+    });
+    expect(preview.body.materialsSummary).toBe(fileName);
+    expect(preview.body.availableOriginalCount).toBe(0);
+    const outside = await call("POST", "practice/start", {
+      ...config,
+      materialIds: [fileId],
+    });
+    expect(outside.status).toBe(400);
+    const selected = { ...config, materialIds: [material.fileId] };
+    const started = await call("POST", "practice/start", selected);
+    expect(started.body.round.questions[0].materialFileId).toBe(
+      material.fileId,
+    );
+    await call("POST", "materials/delete", {
+      courseId,
+      fileId: material.fileId,
+    });
+    for (const route of ["practice/preview-range", "practice/start"]) {
+      expect((await call("POST", route, selected)).status).toBe(400);
+    }
+    expect(model.run).not.toHaveBeenCalled();
+  });
+});
+
+const choiceText =
+  "例题 1 哪个细胞结构能利用光能合成有机物？ A. DNA B. 叶绿体 C. 细胞核 D. 液泡 【答案】B";
+
+describe("practice grading", () => {
+  it("keeps short options and embedded letters, then grades by the imported key", async () => {
+    const call = open();
+    const { courseId } = await courseWithNotes(call);
+    const {
+      body: { material },
+    } = await call("POST", "materials/upload", {
+      courseId,
+      fileName: "quiz.txt",
+      fileText: choiceText,
+      tag: "exercises",
+    });
+    const reply = await call("POST", "practice/start", {
+      courseId,
+      materialIds: [material.fileId],
+      practiceType: "original",
+      questionCount: 1,
+    });
+    const question = reply.body.round.questions[0];
+    expect(question.options).toEqual([
+      "A. DNA",
+      "B. 叶绿体",
+      "C. 细胞核",
+      "D. 液泡",
+    ]);
+    expect(question.correctOption).toBe("B");
+    for (const route of ["evaluate-answer", "submit-retest"]) {
+      for (const [studentAnswer, verdict] of [
+        ["B", "correct"],
+        ["A", "wrong"],
+      ]) {
+        expect(
+          (await call("POST", route, { courseId, question, studentAnswer }))
+            .body.verdict,
+        ).toBe(verdict);
+      }
+    }
+  });
+
+  it("does not invent a key for an unkeyed question", async () => {
+    const call = open();
+    const { courseId } = await courseWithNotes(call);
+    const {
+      body: { material },
+    } = await call("POST", "materials/upload", {
+      courseId,
+      fileName: "quiz.txt",
+      fileText: choiceText.split("【答案】")[0],
+      tag: "exercises",
+    });
+    const scope = { courseId, materialIds: [material.fileId] };
+    expect(
+      (await call("POST", "practice/preview-range", scope)).body
+        .availableOriginalCount,
+    ).toBe(0);
+    expect(
+      (
+        await call("POST", "practice/start", {
+          ...scope,
+          practiceType: "original",
+        })
+      ).status,
+    ).toBe(400);
+  });
+
+  it.each(["evaluate-answer", "submit-retest"])(
+    "requires content, not length, in %s",
+    async (route) => {
+      const call = open();
+      const { courseId } = await courseWithNotes(call);
+      const question = {
+        type: "short",
+        rubric: ["叶绿体", "光能"],
+        referenceAnswer: "叶绿体利用光能",
+      };
+      const grade = async (studentAnswer: string, rubric = question.rubric) =>
+        (
+          await call("POST", route, {
+            courseId,
+            question: { ...question, rubric },
+            studentAnswer,
+          })
+        ).body.verdict;
+      expect(await grade("x".repeat(36))).toBe("wrong");
+      expect(await grade("x".repeat(36), ["！"])).toBe("wrong");
+      expect(await grade("叶绿体利用光能")).toBe("correct");
+      if (route === "evaluate-answer")
+        expect(await grade("叶绿体")).toBe("partial");
+    },
+  );
+});
+
+describe("course deletion", () => {
+  it("removes uploaded files on disk without touching another course", async () => {
+    const call = open();
+    const first = await courseWithNotes(call);
+    const second = await courseWithNotes(call);
+    const upload = (id: string) =>
+      path.join(dataDir, "materials", id, fileName);
+    expect(await readFile(upload(first.courseId), "utf8")).toBe(notes);
+    expect(
+      (await call("DELETE", "courses/" + first.courseId)).body.success,
+    ).toBe(true);
+    await expect(readFile(upload(first.courseId))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+    expect(await readFile(upload(second.courseId), "utf8")).toBe(notes);
   });
 });
 

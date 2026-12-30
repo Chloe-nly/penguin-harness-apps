@@ -678,54 +678,6 @@ const FORBIDDEN_TERMS_BY_DOMAIN: Record<string, string[]> = {
   ],
 };
 
-export function sanitizeDistractors(
-  domain: string,
-  options: string[],
-  correctOption: string,
-  kp: string,
-): string[] {
-  const forbidden = FORBIDDEN_TERMS_BY_DOMAIN[domain] || [];
-  const correctLetter = (correctOption || "A").toUpperCase();
-
-  const domainSafeDistractors: Record<string, string[]> = {
-    network: [
-      "该特性仅在数据链路层有效，物理层不定义任何电平规格与时序规程",
-      "该指标仅受限于信道传播时延，与信号发送速率和分组大小完全无关",
-      "该参数仅在全双工通信时可以忽略，半双工通信时必须严格满足",
-      "该规程已被现代高速以太网完全废止，无需进行任何时钟同步与信号编码",
-      "在存在高斯白噪声的实际信道中，该速率仍可无限制地任意提升",
-    ],
-    os: [
-      "该策略仅适用于单核批处理系统，现代多任务调度器无需关注该状态",
-      "该约束可由硬件自动忽略，不会导致任何进程推进阻塞或资源抢占异常",
-      "系统处于不安全状态时必定已经发生了死锁，二者在概念上完全等价",
-      "该条件在任何场景下均可随意破坏，无需维护任何并发一致性",
-    ],
-    general: [
-      "该论断在任何工程实现中均属于已被废弃的过时设计",
-      "该参数对系统吞吐量没有任何实质影响，可完全忽略",
-      "以上叙述均与资料原文表述严重相悖",
-    ],
-  };
-
-  const pool = domainSafeDistractors[domain] || domainSafeDistractors.general;
-  let poolIdx = 0;
-
-  return options.map((opt) => {
-    const letter = opt.slice(0, 1).toUpperCase();
-    if (letter === correctLetter) return opt; // preserve correct option
-
-    const textPart = opt.replace(/^[A-Za-z][.、\s]*/, "");
-    const hasForbidden = forbidden.some((term) => textPart.includes(term));
-    if (hasForbidden || textPart.length < 4) {
-      const replacement = pool[poolIdx % pool.length];
-      poolIdx++;
-      return `${letter}. ${replacement}`;
-    }
-    return opt;
-  });
-}
-
 export function validateQuestionQuality(q: Question, domain: string): boolean {
   if (!q.prompt || q.prompt.trim().length < 15) return false;
   if (!q.explanation || !q.sourceRef) return false;
@@ -744,14 +696,58 @@ export interface UnitWithMeta {
   material: CourseMaterialFile;
 }
 
+// An omitted filter means all materials. An explicit filter must resolve in full.
+function practiceMaterials(
+  course: Course,
+  ids: unknown,
+): CourseMaterialFile[] | null {
+  if (ids === undefined) return course.materials;
+  if (!Array.isArray(ids) || ids.length === 0) return null;
+  const requested = new Set(ids);
+  const selected = course.materials.filter((m) => requested.has(m.fileId));
+  return selected.length === requested.size ? selected : null;
+}
+
+function gradeWrittenAnswer(question: Question, answer: string) {
+  const ans = answer.trim().toLowerCase();
+  const rubric = question.rubric?.length
+    ? question.rubric
+    : [question.referenceAnswer || ""];
+  const got: string[] = [];
+  const missed: string[] = [];
+  const exact =
+    ans !== "" &&
+    ans === question.referenceAnswer?.trim().toLowerCase() &&
+    question.referenceAnswer !== question.prompt;
+  for (const point of rubric) {
+    const keywords =
+      point.toLowerCase().match(/[\u4e00-\u9fa5a-z0-9]{2,}/g) || [];
+    const matches = keywords.filter((word) => ans.includes(word));
+    if (
+      exact ||
+      (keywords.length > 0 &&
+        matches.length >= Math.ceil(keywords.length * 0.35))
+    ) {
+      got.push(point);
+    } else {
+      missed.push(point);
+    }
+  }
+  return { got, missed };
+}
+
+function choiceIsCorrect(question: Question, answer: string): boolean {
+  const key = question.correctOption?.trim().toUpperCase();
+  return !!key && /^[A-D]$/.test(key) && answer.trim().toUpperCase() === key;
+}
+
 // 提取资料原题
 export function extractOriginalQuestionsFromUnits(
   units: UnitWithMeta[],
-  domain: string,
 ): Question[] {
   const result: Question[] = [];
 
-  for (const { unit, unitIndex, material } of units) {
+  for (const { unit, material } of units) {
     const text = (unit.text || "").trim();
     const isExerciseMaterial =
       material.tag === "exercises" || material.tag === "past_exams";
@@ -761,7 +757,7 @@ export function extractOriginalQuestionsFromUnits(
       );
 
     if (isExerciseMaterial || hasExercisePattern) {
-      const qId = `q-orig-${Date.now()}-${unitIndex + 1}`;
+      const qId = "q-orig-" + crypto.randomUUID();
       const kp = unit.title || `考点 · ${unit.label}`;
 
       // Check if official answer exists in the unit text
@@ -774,30 +770,39 @@ export function extractOriginalQuestionsFromUnits(
       const promptPart = ansMatch ? text.slice(0, ansMatch.index).trim() : text;
 
       const hasCalc = /计算|时延|速率|带宽|奈氏|香农|求/.test(promptPart);
-      const isChoice = /[A-D][.、\s]/.test(promptPart);
-
-      if (isChoice) {
-        // Parse options A, B, C, D
-        const optA =
-          promptPart.match(/A[.、\s]+([^B]+)/)?.[1]?.trim() ||
-          "符合原文核心结论";
-        const optB =
-          promptPart.match(/B[.、\s]+([^C]+)/)?.[1]?.trim() || "条件与原文相悖";
-        const optC =
-          promptPart.match(/C[.、\s]+([^D]+)/)?.[1]?.trim() ||
-          "范围存在明显漏洞";
-        const optD =
-          promptPart.match(/D[.、\s]+([\s\S]*)/)?.[1]?.trim() || "上述均不成立";
-
-        const cleanPrompt = promptPart.split(/[A-D][.、\s]/)[0].trim();
-
+      // Match option labels, never letters inside an option such as "DNA".
+      const marked = [
+        ...promptPart.matchAll(/(?<![a-zA-Z0-9])([A-D])[.．、)）]\s*/g),
+      ];
+      const labels = marked.length
+        ? marked
+        : [...promptPart.matchAll(/(?<![a-zA-Z0-9])([A-D])\s+/g)];
+      if (labels.length >= 2) {
+        // Only grade a single, explicit letter. Skip missing or ambiguous keys.
+        const answer = officialAnswer.replace(/^(?:选项?|正确选项为)\s*/, "");
+        const key = answer
+          .match(/^[（(]?([A-D])[)）]?(?=$|[\s.．。:：，,、])/i)?.[1]
+          ?.toUpperCase();
+        if (!key || /^[（(]?[A-D][)）]?[\s、,，]+[A-D](?![a-z])/i.test(answer))
+          continue;
+        const letters = labels.map((m) => m[1]).join("");
+        if (!"ABCD".startsWith(letters) || !letters.includes(key)) continue;
+        const options = labels.map(
+          (label, i) =>
+            label[1] +
+            ". " +
+            promptPart
+              .slice(label.index! + label[0].length, labels[i + 1]?.index)
+              .trim(),
+        );
+        if (options.some((option) => option.length <= 3)) continue;
         result.push({
           id: qId,
           type: "choice",
-          prompt: cleanPrompt,
-          options: [`A. ${optA}`, `B. ${optB}`, `C. ${optC}`, `D. ${optD}`],
-          correctOption: "A",
-          referenceAnswer: officialAnswer || `A. ${optA}`,
+          prompt: promptPart.slice(0, labels[0].index).trim(),
+          options,
+          correctOption: key,
+          referenceAnswer: officialAnswer,
           sourceRef: `${material.fileName} · ${unit.label}`,
           materialFileId: material.fileId,
           unitId: unit.unitId,
@@ -807,8 +812,8 @@ export function extractOriginalQuestionsFromUnits(
             "注意区分原题所给出的特定约束边界与单位换算细节。",
           knowledgePoint: kp,
           practiceType: "original",
-          answerSourceType: officialAnswer ? "official" : "ai_reference",
-          isAiGenerated: !officialAnswer,
+          answerSourceType: "official",
+          isAiGenerated: false,
         });
       } else if (hasCalc) {
         result.push({
@@ -1277,6 +1282,12 @@ export default {
                         400,
                       );
                     }
+                    const uploads = await dataSubdirectory(dataDir(), [
+                      "materials",
+                      courseId,
+                    ]);
+                    if (uploads)
+                      await rm(uploads, { recursive: true, force: true });
                     await removeSlidesOf(courseId, course.materials);
                     delete s.courses[courseId];
                     delete s.quizRounds[courseId];
@@ -1440,7 +1451,7 @@ export default {
                     return true;
                   });
                   if (!recorded) {
-                    await unlink(targetFilePath);
+                    await rm(targetFilePath, { force: true });
                     await removeSlideRender(fileKey);
                     return json({ error: "指定课程不存在" }, 404);
                   }
@@ -1999,22 +2010,24 @@ export default {
                 // ============================================================
                 if (route === "practice/preview-range" && method === "POST") {
                   const courseId = String(body.courseId || "").trim();
-                  const materialIds: string[] = Array.isArray(body.materialIds)
-                    ? body.materialIds
-                    : [];
                   const pageRange = String(body.pageRange || "").trim();
 
                   const store = await locked(loadStore);
                   const course = store.courses[courseId];
                   if (!course) return json({ error: "未找到该课程" }, 404);
 
-                  let targetMats = course.materials;
-                  if (materialIds.length > 0) {
-                    const filtered = targetMats.filter((m) =>
-                      materialIds.includes(m.fileId),
+                  const targetMats = practiceMaterials(
+                    course,
+                    body.materialIds,
+                  );
+                  if (!targetMats)
+                    return json(
+                      {
+                        error: "所选资料已失效或为空，请重新选择资料。",
+                        code: "INVALID_MATERIAL_SELECTION",
+                      },
+                      400,
                     );
-                    if (filtered.length > 0) targetMats = filtered;
-                  }
 
                   let totalSelectedPages = 0;
                   let eligiblePages = 0;
@@ -2042,15 +2055,10 @@ export default {
                         });
                       } else {
                         eligiblePages++;
-                        const isEx =
-                          mat.tag === "exercises" || mat.tag === "past_exams";
-                        const hasExPattern =
-                          /【?(习题|例题|思考题|考研真题)\s*[\d\w-–]*】?|^\d+[.、]\s*.+[？?]/m.test(
-                            u.text || "",
-                          );
-                        if (isEx || hasExPattern) {
-                          originalQuestionsCount++;
-                        }
+                        originalQuestionsCount +=
+                          extractOriginalQuestionsFromUnits([
+                            { unit: u, unitIndex: uIdx, material: mat },
+                          ]).length;
                       }
                     }
                   }
@@ -2086,9 +2094,6 @@ export default {
                     30,
                     Math.max(1, Math.trunc(Number(body.questionCount) || 5)),
                   );
-                  const materialIds: string[] = Array.isArray(body.materialIds)
-                    ? body.materialIds
-                    : [];
                   const pageRange = String(body.pageRange || "").trim();
                   const practiceType =
                     (body.practiceType as QuizRound["practiceType"]) ||
@@ -2098,22 +2103,27 @@ export default {
                   const course = store.courses[courseId];
                   if (!course) return json({ error: "未找到该课程" }, 404);
 
-                  let existingRound = store.quizRounds[courseId];
-                  // If starting a fresh mode round or force new
-                  if (body.forceNew || !existingRound) {
-                    let targetMats = course.materials;
-                    if (materialIds.length > 0) {
-                      const filtered = targetMats.filter((m) =>
-                        materialIds.includes(m.fileId),
-                      );
-                      if (filtered.length > 0) targetMats = filtered;
-                    }
-
-                    const domain = detectCourseDomain(
-                      course.name,
-                      course.materials,
+                  const targetMats = practiceMaterials(
+                    course,
+                    body.materialIds,
+                  );
+                  if (!targetMats)
+                    return json(
+                      {
+                        error: "所选资料已失效或为空，请重新选择资料。",
+                        code: "INVALID_MATERIAL_SELECTION",
+                      },
+                      400,
                     );
 
+                  let existingRound = store.quizRounds[courseId];
+                  // Never resume a previous round over a newly specified scope.
+                  if (
+                    body.forceNew ||
+                    !existingRound ||
+                    body.materialIds !== undefined ||
+                    body.pageRange !== undefined
+                  ) {
                     // Collect selected units and filter non-content units
                     const eligibleUnits: UnitWithMeta[] = [];
 
@@ -2152,7 +2162,6 @@ export default {
                     }
 
                     let original: Question[] = [];
-                    let usedOtherPages = false;
                     if (
                       practiceType === "original" ||
                       practiceType === "hybrid"
@@ -2163,33 +2172,25 @@ export default {
                           : questionCount;
                       original = extractOriginalQuestionsFromUnits(
                         eligibleUnits,
-                        domain,
                       ).slice(0, limit);
-                      if (
-                        practiceType === "original" &&
-                        original.length === 0
-                      ) {
-                        original = extractOriginalQuestionsFromUnits(
-                          courseUnits(course),
-                          domain,
-                        ).slice(0, limit);
-                        usedOtherPages = original.length > 0;
-                      }
-                    }
-                    for (const question of original) {
-                      if (question.type === "choice" && question.options) {
-                        question.options = sanitizeDistractors(
-                          domain,
-                          question.options,
-                          question.correctOption || "A",
-                          question.knowledgePoint,
+                      if (practiceType === "original" && !original.length) {
+                        return json(
+                          {
+                            error:
+                              "所选范围没有可判分的原题，请重新选择资料或切换出题方式。",
+                            code: "NO_ORIGINAL_QUESTIONS",
+                          },
+                          400,
                         );
                       }
                     }
 
                     let generated: Question[] = [];
                     let modelFailed = false;
-                    if (!usedOtherPages && original.length < questionCount) {
+                    if (
+                      practiceType !== "original" &&
+                      original.length < questionCount
+                    ) {
                       try {
                         generated = await generateStudyQuestions(
                           host,
@@ -2213,12 +2214,11 @@ export default {
                     const qList = [...original, ...generated];
                     const origCount = original.length;
                     const genCount = generated.length;
-                    const compNote = usedOtherPages
-                      ? `所选页码没有识别到原题，本轮使用本课程其他资料中的 ${origCount} 道原题。`
-                      : `本轮包含 ${origCount} 道资料原题和 ${genCount} 道根据所选资料生成的练习题。` +
-                        (modelFailed
-                          ? " 模型暂时无法补题，本轮保留已找到的原题。"
-                          : "");
+                    const compNote =
+                      `本轮包含 ${origCount} 道资料原题和 ${genCount} 道根据所选资料生成的练习题。` +
+                      (modelFailed
+                        ? " 模型暂时无法补题，本轮保留已找到的原题。"
+                        : "");
 
                     existingRound = {
                       id: `round-${Date.now()}`,
@@ -2282,13 +2282,15 @@ export default {
                   }
 
                   if (question.type === "choice") {
-                    const expected = (question.correctOption || "A")
-                      .trim()
+                    const expected = question.correctOption
+                      ?.trim()
                       .toUpperCase();
-                    const studentLetter = studentAnswer
-                      .slice(0, 1)
-                      .toUpperCase();
-                    const isCorrect = studentLetter === expected;
+                    if (!expected || !/^[A-D]$/.test(expected))
+                      return json(
+                        { error: "缺少有效的原题答案，无法判分。" },
+                        400,
+                      );
+                    const isCorrect = choiceIsCorrect(question, studentAnswer);
                     return json({
                       verdict: isCorrect ? "correct" : "wrong",
                       studentGot: isCorrect
@@ -2325,33 +2327,12 @@ export default {
                     });
                   }
 
-                  const ans = studentAnswer.toLowerCase();
-                  const rubricList = question.rubric || [
-                    question.referenceAnswer,
-                  ];
-                  const got: string[] = [];
-                  const missed: string[] = [];
-
-                  for (const r of rubricList) {
-                    const keywords = r
-                      .replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, " ")
-                      .split(/\s+/)
-                      .filter((w) => w.length >= 2);
-                    const matched = keywords.filter((k) =>
-                      ans.includes(k.toLowerCase()),
-                    );
-                    if (
-                      matched.length >= Math.ceil(keywords.length * 0.35) ||
-                      ans.length > 35
-                    ) {
-                      got.push(r);
-                    } else {
-                      missed.push(r);
-                    }
-                  }
-
+                  const { got, missed } = gradeWrittenAnswer(
+                    question,
+                    studentAnswer,
+                  );
                   let verdict: "correct" | "partial" | "wrong" = "partial";
-                  if (got.length === rubricList.length && got.length > 0) {
+                  if (missed.length === 0 && got.length > 0) {
                     verdict = "correct";
                   } else if (got.length === 0) {
                     verdict = "wrong";
@@ -2490,11 +2471,12 @@ export default {
                   const question = body.question as Question;
                   const studentAnswer = String(body.studentAnswer || "").trim();
 
+                  if (!question) return json({ error: "缺少题目信息" }, 400);
                   const isCorrect =
                     question.type === "choice"
-                      ? studentAnswer.slice(0, 1).toUpperCase() ===
-                        (question.correctOption || "A").toUpperCase()
-                      : studentAnswer.length > 10;
+                      ? choiceIsCorrect(question, studentAnswer)
+                      : gradeWrittenAnswer(question, studentAnswer).missed
+                          .length === 0;
 
                   const verdict: "correct" | "wrong" = isCorrect
                     ? "correct"
